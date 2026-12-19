@@ -21,13 +21,13 @@ Code examples that go with the lectures are in [examples/](examples/).
 | Lecture 11 | [gRPC, Protocol Buffers, HTTP/2 and HTTP/3](MEC-Lecture-11.pdf) | Protobuf contracts, streaming, wire format, transport |
 | Lecture 12 | [Platform channels, FFI, and Kotlin Multiplatform](MEC-Lecture-12.pdf) | Platform channels, dart:ffi, Kotlin Multiplatform |
 | Lecture 13 | [Rendering and Optimization](MEC-Lecture-13.pdf) | Frame budget, widget trees, optimization, profiling |
-| Lecture 14 | [Compilation, energy, and exam preparation](MEC-Lecture-14.pdf) | Compilation, energy, exam preparation, project defense |
+| Lecture 14 | [Compilation, energy, and exam preparation](MEC-Lecture-14.pdf) | Compilation, energy, and exam preparation |
 
 ## Labs
 
 | | Deck | About |
 |---|---|---|
-| Lab 01 | [Toolchain, board, broker, and project kickoff](MEC-Lab-01.pdf) | TinyGo, a blinking LED, a local MQTT broker, team setup (Week 2) |
+| Lab 01 | [Toolchain, board, and local broker](MEC-Lab-01.pdf) | TinyGo, a blinking LED, and a local MQTT broker (Week 2) |
 | Lab 02 | [A sensor reading over MQTT](MEC-Lab-02.pdf) | I2C sensor in TinyGo, MQTT publishing, live value in Flutter (Week 4) |
 | Lab 03 | [Bluetooth Low Energy](MEC-Lab-03.pdf) | BLE peripheral in Go, Flutter scan and connect, reconnection (Week 6) |
 | Lab 04 | [Phone sensors and a background task](MEC-Lab-04.pdf) | Step detection, location, background tasks (Week 8) |
