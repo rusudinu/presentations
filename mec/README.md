@@ -29,8 +29,8 @@ Code examples that go with the lectures are in [examples/](examples/).
 |---|---|---|
 | Lab 01 | [Toolchain, board, and local broker](MEC-Lab-01.pdf) | TinyGo, a blinking LED, and a local MQTT broker (Week 2) |
 | Lab 02 | [A sensor reading over MQTT](MEC-Lab-02.pdf) | I2C sensor in TinyGo, MQTT publishing, live value in Flutter (Week 4) |
-| Lab 03 | [Bluetooth Low Energy](MEC-Lab-03.pdf) | BLE peripheral in Go, Flutter scan and connect, reconnection (Week 6) |
-| Lab 04 | [Phone sensors and a background task](MEC-Lab-04.pdf) | Step detection, location, background tasks (Week 8) |
+| Lab 03 | [Worker isolates and binary telemetry](MEC-Lab-03.pdf) | Packed 20-byte frames, Isolate.spawn, two-way ports, zero-copy transfer (Week 6) |
+| Lab 04 | [Lifecycle, batching, and crash-safe flush](MEC-Lab-04.pdf) | Radio-tail batching, AppLifecycleListener, disk checkpoint, backoff with jitter (Week 8) |
 | Lab 05 | [Offline-first sync](MEC-Lab-05.pdf) | Outbox, drain loop, delta sync, conflict rule (Week 10) |
 | Lab 06 | [gRPC: a Go server and a Dart client](MEC-Lab-06.pdf) | gRPC unary call, server stream, deadlines, cancellation (Week 12) |
 | Lab 07 | [Lab test](MEC-Lab-07.pdf) | Rules (Week 14) |
