@@ -14,7 +14,7 @@
 
 \objectivesframe{
   \cell[\faSatelliteDish]{Transport selection}{Why polling a sensor is wrong, what the four push options are, and where MQTT fits.}
-  \cell[\faIcon{project-diagram}]{MQTT in practice}{Topics and wildcards, QoS levels, retained messages, last will, keep-alive and sessions.}
+  \cell[\faIcon{sitemap}]{MQTT in practice}{Topics and wildcards, QoS levels, retained messages, last will, keep-alive and sessions.}
   \cell[\faLock]{Device security}{TLS with certificates or pre-shared keys, one identity per device, and credential rotation.}
   \cell[\faIcon{sync-alt}]{Over-the-air updates}{Two partitions, a signature check and a rollback, so a bad image does not brick the board.}
 }
@@ -72,7 +72,7 @@
   \begin{takeaway}{The device never learns who is listening.}
     You add a consumer by subscribing, not by reflashing the board.
   \end{takeaway}
-  \note{Draw the three boxes on the board and then add a fourth subscriber while talking. The picture makes the argument better than the slide does. Mention that the broker is also the single point of failure, which is why the project brief asks for a hosted one.}
+  \note{Draw the three boxes on the board and then add a fourth subscriber while talking. The picture makes the argument better than the slide does. Mention that the broker is also the single point of failure, which is why production deployments run a managed or clustered broker.}
 \end{frame}
 
 % =====================================================================
@@ -113,7 +113,7 @@ $SYS/broker/uptime     broker statistics, not matched by a root '#'
   \begin{takeaway}{Identity goes in the topic, data goes in the payload.}
     A subscriber should be able to select what it wants with a wildcard, instead of receiving everything and parsing its way to the right rows.
   \end{takeaway}
-  \note{Ask what happens if you publish the temperature as the last level of the topic, such as room1/temp/21.4. It works, and it is unsubscribable: a consumer would have to take the whole subtree. This mistake shows up in about one project a year.}
+  \note{Ask what happens if you publish the temperature as the last level of the topic, such as room1/temp/21.4. It works, and it is unsubscribable: a consumer would have to take the whole subtree. This mistake shows up in real deployments every year.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=MQTT]{QoS 0, 1 and 2}
@@ -130,7 +130,7 @@ $SYS/broker/uptime     broker statistics, not matched by a root '#'
   \begin{takeaway}{QoS 1 with an idempotent payload is the right default.}
     The level delivered is the lower of the two, publisher and subscriber. Put a sequence number in the payload and let the receiver drop repeats.
   \end{takeaway}
-  \note{Walk through the QoS 2 exchange once so students see four packets for one message. Then ask which of their project messages genuinely cannot be sent twice. Usually the answer is a command such as unlock, and nothing else.}
+  \note{Walk through the QoS 2 exchange once so students see four packets for one message. Then ask which device messages genuinely cannot be sent twice. Usually the answer is a command such as unlock, and nothing else.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=MQTT]{QoS costs and limits}
@@ -293,11 +293,11 @@ Future<void> _scheduleReconnect() async {
   \note{Ask what happens without the jitter when the broker restarts. Thirty devices retry on the same schedule forever. This is the thundering herd from Lecture 10, met early and on hardware.}
 \end{frame}
 
-\begin{frame}[eyebrow=Both ends]{Lab broker versus project broker}
+\begin{frame}[eyebrow=Both ends]{Local broker versus hosted broker}
   \vskip 2mm
   {\usebeamerfont{small}\hyphenpenalty=10000\exhyphenpenalty=10000 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{42mm}>{\raggedright\arraybackslash}p{46mm}@{}}
     \toprule
-    \thead{Concern} & \multicolumn{1}{l}{\thead{Local Mosquitto, Lab 2}} & \multicolumn{1}{l@{}}{\thead{Hosted broker, project}} \\
+    \thead{Concern} & \multicolumn{1}{l}{\thead{Local Mosquitto, Lab 2}} & \multicolumn{1}{l@{}}{\thead{Hosted broker, production}} \\
     \midrule
     Reachable from & the lab network only & anywhere, over the internet \\
     Authentication & a password file you write & an account per device, managed \\
@@ -306,10 +306,10 @@ Future<void> _scheduleReconnect() async {
     Who may subscribe & anyone holding the password & only what the ACL permits \\
     \bottomrule
   \end{tabular}}
-  \begin{takeaway}{Develop against the local one, demo against the hosted one.}
-    A plain 1883 listener is a lab tool.
+  \begin{takeaway}{Develop against a local broker, ship against a TLS-enabled one.}
+    A plain 1883 listener is a local development tool.
   \end{takeaway}
-  \note{Several hosted brokers offer a free tier that is more than enough for a project. Tell teams to create it during the project session, not the night before the defense, because per-device credentials take longer to get right than the code does.}
+  \note{Contrast the local Mosquitto setup from Labs 1 and 2 with a production deployment. Setting up per-device credentials and ACLs usually takes longer to get right than the client code itself.}
 \end{frame}
 
 % =====================================================================
@@ -362,8 +362,8 @@ Future<void> _scheduleReconnect() async {
       \end{itemize}
     \end{column}
     \begin{column}{0.41\textwidth}
-      \begin{warning}[Not for the demo]
-        Do not forward port 1883 from your home router so the project works from the classroom. Use TLS on 8883 with an account per device, or a tunnel you control.
+      \begin{warning}[Never expose 1883]
+        Do not forward port 1883 from a home router to reach a broker remotely. Use TLS on 8883 with an account per device, or a VPN tunnel you control.
       \end{warning}
     \end{column}
   \end{columns}
@@ -430,7 +430,7 @@ Future<void> _scheduleReconnect() async {
       \end{hint}
     \end{column}
   \end{columns}
-  \note{For the project a manual step is fine: one account and one topic prefix per board, written down in the team's README. The point is that the process exists and is per device, not that it is automated.}
+  \note{For a small fleet of a few boards, a manual provisioning script is fine: one account and one topic prefix per board. The point is that credentials are distinct per device, even before provisioning is automated.}
 \end{frame}
 
 \begin{frame}[fragile,embedded,eyebrow=Trust]{Credential rotation and ACLs}
@@ -493,20 +493,20 @@ topic read  mec/cmd/sensor01/#
   \note{Ask what a self test should check. The useful answer is whatever failure would make the device unreachable, because that is the only class of bug rollback can save you from. A wrong sensor reading is not one of them.}
 \end{frame}
 
-\begin{frame}[fragile,embedded,eyebrow=Trust]{Project topic design}
+\begin{frame}[fragile,embedded,eyebrow=Trust]{Topic hierarchy design}
   \vskip 1mm
 \begin{codeblock}
-mec/<team>/<device>/telemetry/<sensor>   device publishes, QoS 1
-mec/<team>/<device>/status               retained, and the last will
-mec/<team>/<device>/cmd/<name>           app publishes, device listens
-mec/<team>/<device>/cmd/<name>/ack       device answers, same request id
+mec/<site>/<device>/telemetry/<sensor>   device publishes, QoS 1
+mec/<site>/<device>/status               retained, and the last will
+mec/<site>/<device>/cmd/<name>           app publishes, device listens
+mec/<site>/<device>/cmd/<name>/ack       device answers, same request id
 \end{codeblock}
   \vskip 2mm
   \muted{Put identity in the topic and values in the payload. Keep the levels short, because every publish carries the whole string. Give each device exactly one retained status topic, and point its last will at that topic so the app gets a presence indicator for free.}
   \begin{takeaway}{Write the topic tree down before you write the firmware.}
-    It is the contract between the two halves of your project, and changing it later means reflashing a board and editing an app.
+    It is the contract between firmware and app, and changing it later means reflashing boards and updating clients.
   \end{takeaway}
-  \note{Have each team read their topic tree out loud in the project session. Most problems are visible immediately: a value in the topic name, no team prefix, or a command topic that any device could subscribe to.}
+  \note{Walk through each of the four topic patterns and ask the room how an ACL rule binds to them. Most schema mistakes are visible immediately: a sensor value in the topic name, no tenant or site prefix, or a command topic that every device subscribes to.}
 \end{frame}
 
 % =====================================================================

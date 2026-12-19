@@ -5,7 +5,7 @@
 \course[MEC]{Mobile and Embedded Computing}
 \decklabel{Lecture 14}
 \title{Compilation, energy, and exam preparation}
-\subtitle{Compilation, energy, exam preparation, project defense}
+\subtitle{Compilation, energy, and exam preparation}
 \author{Dinu-Ștefan Rusu}
 
 \begin{document}
@@ -16,7 +16,7 @@
   \cell[\faCode]{Compilation strategies}{Interpretation, just-in-time and ahead-of-time compilation, and what each one trades away.}
   \cell[\faToggleOn]{Build modes}{Why Dart ships two compilers, what Android's runtime does, and why iOS allows no choice.}
   \cell[\faBolt]{Energy use}{Race to idle, thermal throttling, and the duty cycle that decides a device's battery life.}
-  \cell[\faGraduationCap]{Exam preparation}{The exam format, what to revise per lecture, the project defense, and the concept presentation.}
+  \cell[\faGraduationCap]{Exam preparation}{The exam format, what to revise per lecture, example questions, and the concept presentation.}
 }
 
 % =====================================================================
@@ -202,7 +202,7 @@ flutter build appbundle --release
   \begin{takeaway}{With an ahead-of-time build, cold start is mostly your code.}
     The compiler already did its part. Move everything that is not needed for the first screen off the startup path.
   \end{takeaway}
-  \note{Tie this back to Lecture 13: the first frame has the same budget as every other frame, but far more work competing for it. Ask students to name one thing their own project does before the first screen appears.}
+  \note{Tie this back to Lecture 13: the first frame has the same budget as every other frame, but far more work competing for it. Ask students to name one thing their own app does before the first screen appears.}
 \end{frame}
 
 % =====================================================================
@@ -241,7 +241,7 @@ flutter build appbundle --release
   \end{columns}
   \begin{takeaway}{Heat is the feedback loop between energy and speed.}
   \end{takeaway}
-  \note{Students who measure only the first ten seconds of a scenario report numbers nobody can reproduce. Ask each project team how warm their device was when they took their measured claim.}
+  \note{Students who measure only the first ten seconds of a scenario report numbers nobody can reproduce. Always warm the device for several minutes before recording a benchmark.}
 \end{frame}
 
 \begin{frame}[eyebrow=Energy]{Energy cost of compilation}
@@ -279,7 +279,7 @@ flutter build appbundle --release
   \end{columns}
   \begin{takeaway}{Sleep between publishes instead of staying connected.}
   \end{takeaway}
-  \note{Shorten the active window or lengthen the period: everything else is noise. Ask the teams whose device is battery powered what their period is, and whether they chose it or inherited it from an example.}
+  \note{Shorten the active window or lengthen the period: everything else is noise. Ask students what publish period they used in Lab 2, and whether they chose it or inherited it from an example.}
 \end{frame}
 
 \begin{frame}[eyebrow=Energy]{Measurement methodology}
@@ -290,14 +290,14 @@ flutter build appbundle --release
     \cell[\faIcon{file-alt}]{Report}{The value with its unit, the method, the device, the build mode, and the conditions.}
   \end{grid}
   \vskip 3mm
-  \kv{Project requirement five}{One number your team measured, with the method written down. Energy, latency, payload size and frame time all qualify.}
+  \kv{Rule of thumb}{A number without its build mode, device and repetition count cannot be reproduced.}
   \begin{takeaway}{Report the method with every number.}
   \end{takeaway}
-  \note{Insist on repetitions and on the build mode. A frame time from a debug build and a single-shot latency reading are the two failures that show up every year in the defense.}
+  \note{Insist on repetitions and on the build mode. A frame time from a debug build and a single-shot latency reading are the two measurement mistakes engineers make most often.}
 \end{frame}
 
 % =====================================================================
-\divider{Part 3 · Exam preparation}{Exam preparation}[Format, revision plan, example questions]
+\divider{Part 3 · Exam preparation}{Exam preparation}[Format, revision plan, example questions, concept presentations]
 
 \begin{frame}[eyebrow=Exam]{The exam format}
   \vskip 2mm
@@ -494,65 +494,7 @@ flutter build appbundle --release
   \note{This question spans Lecture 7 and today. If the room hesitates on A, restate that the fixed cost is waking the radio rather than the bytes that travel over it.}
 \end{frame}
 
-% =====================================================================
-\divider{Part 4 · Defense}{Defense and presentation}[Project milestones, the defense rubric, and the concept presentation]
-
-\begin{frame}[eyebrow=Project]{Project milestones}
-  \vskip 1mm
-  {\usebeamerfont{small}
-  \begin{tabular}{@{}lp{96mm}@{}}
-    \toprule
-    \thead{Session} & \thead{Milestone} \\
-    \midrule
-    1  & team formed and the idea approved against the five requirements \\
-    3  & the device streams a reading to a serial console \\
-    5  & the app receives that reading over MQTT or BLE \\
-    7  & offline mode with sync \\
-    9  & gRPC, FFI or a platform channel integrated \\
-    11 & the measurement done, and the polish pass \\
-    13 & demo and defense \\
-    \bottomrule
-  \end{tabular}}
-  \begin{takeaway}{The defense is in week 13.}
-    The last session shows what already works.
-  \end{takeaway}
-  \note{Ask each team which milestone they are actually on, out loud, in front of the others. Teams that are two milestones behind at this point need the plan for the remaining sessions written down today.}
-\end{frame}
-
-\begin{frame}[eyebrow=Project]{Defense rubric}
-  \vskip 1mm
-  {\usebeamerfont{small}
-  \begin{tabular}{@{}lp{88mm}@{}}
-    \toprule
-    \thead{Requirement} & \thead{What proves it in the room} \\
-    \midrule
-    A device component  & a TinyGo program on a real board or in Wokwi, reading at least one sensor \\
-    Device to phone     & the app shows the live reading arriving over MQTT or BLE \\
-    Offline-first       & airplane mode on, an edit, airplane mode off, the edit reaches the server \\
-    One boundary        & gRPC with a generated Dart client, or FFI, or a platform channel \\
-    A measured claim    & one number you measured, with the method and the conditions \\
-    \bottomrule
-  \end{tabular}}
-  \begin{takeaway}{All five are needed for approval.}
-    The 15 points reflect how well each is shown and explained.
-  \end{takeaway}
-  \note{Say explicitly that every member answers questions about the part they wrote. A team where one person can explain everything and the others cannot is the case the rubric is designed to catch.}
-\end{frame}
-
-\begin{frame}[eyebrow=Project]{Demo guidelines}
-  \vskip 2mm
-  \begin{grid}[3]
-    \cell[\faMobile]{Start cold}{Launch the app in front of the room, not a screen that has been open for an hour.}
-    \cell[\faBug]{Break it on purpose}{Pull the cable, turn on airplane mode, kill the broker.}
-    \cell[\faBolt]{Show the number}{State the measured claim, then say how it was measured before anyone has to ask.}
-    \cell[\faLayerGroup]{Everyone speaks}{Each member presents the part they wrote and answers questions about it.}
-    \cell[\faIcon{video}]{Bring a fallback}{A short recording of the demo, in case the room's network or the hardware fails you.}
-    \cell[\faIcon{road}]{Say what is next}{One sentence about a known limitation.}
-  \end{grid}
-  \note{The fallback recording is not a substitute for a live demo, and teams should be told that plainly. It exists so that a failed network does not erase six sessions of work.}
-\end{frame}
-
-\begin{frame}[eyebrow=Project]{Concept presentations}
+\begin{frame}[eyebrow=Exam]{Concept presentations}
   \vskip 2mm
   \begin{columns}[T]
     \begin{column}{0.50\textwidth}
@@ -563,7 +505,7 @@ flutter build appbundle --release
       \end{itemize}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \begin{hint}[What earns the point]
+      \begin{hint}[What makes it strong]
         A topic you can explain from something you built or ran, sources named on the slides, and a clear statement of what the technology is not good for.
       \end{hint}
     \end{column}
@@ -583,7 +525,7 @@ flutter build appbundle --release
   \end{enumerate}
   \vskip 5mm
   \kv{Further reading}{\link{https://docs.flutter.dev/perf}{docs.flutter.dev/perf} · \link{https://developer.android.com/topic/performance/baselineprofiles/overview}{Baseline profiles} · \link{https://dart.dev/overview}{dart.dev} · \link{https://tinygo.org/}{tinygo.org}}
-  \note{Ask for the three points back from the room. Then close the semester by naming the two deadlines that remain: the defense in the last project session and the exam in the session.}
+  \note{Ask for the three points back from the room. Then close the semester by naming the two assessments that remain: the Lab 7 practical test in week 14 and the written exam in the exam session.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

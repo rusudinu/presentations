@@ -133,7 +133,7 @@
   \begin{takeaway}{Design to the default, not to the best case.}
     Assume twenty usable bytes per notification until you have measured the negotiated MTU on the actual phone.
   \end{takeaway}
-  \note{Have the room compute how many readings fit in twenty bytes if each is a two-byte integer. That number decides the batching strategy in the project. A larger MTU also means fewer packets, and therefore less energy for the same bytes.}
+  \note{Have the room compute how many readings fit in twenty bytes if each is a two-byte integer. That number decides how many samples fit in one notification. A larger MTU also means fewer packets, and therefore less energy for the same bytes.}
 \end{frame}
 
 % =====================================================================
@@ -205,7 +205,7 @@
   \end{tabular}}
   \vskip 2mm
   \muted{Copy this shape: one characteristic for the reading, one for metadata, one for control.}
-  \note{This is the template for the project device. Say that generic BLE test apps already decode this service, so a device that speaks it can be checked without writing any Flutter code at all. Adding the battery service costs almost nothing.}
+  \note{This is a clean template for any custom sensor peripheral. Say that generic BLE test apps already decode standard services, so a peripheral that speaks one can be checked without writing any Flutter code at all. Adding the battery service costs almost nothing.}
 \end{frame}
 
 % =====================================================================
@@ -492,7 +492,7 @@ for i := uint8(0); ; i++ {
   \begin{takeaway}{Both set-ups are graded the same.}
     The Flutter side is identical either way. Pick whichever reaches a working notification fastest, and pick it before the lab.
   \end{takeaway}
-  \note{Say plainly that a project device streaming over BLE needs one of these two paths, and that a team already committed to an ESP32 over MQTT does not have to switch. Lab 3 is about the protocol, not about the board.}
+  \note{Say plainly that Lab 3 works identically on either setup: a supported BLE board or a Linux or Windows laptop running the Go peripheral. Lab 3 grades the BLE protocol flow and reconnection, regardless of which peripheral option a student uses.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=Design]{Service design}
@@ -505,7 +505,7 @@ for i := uint8(0); ; i++ {
     \cell[\faDatabase]{Document the encoding}{Byte order, scale and unit go in the repository next to the UUID.}
     \cell[\faBatteryHalf]{Let the device sleep}{Use a long interval with peripheral latency.}
   \end{grid}
-  \note{Close the technical part here. The recurring mistake is treating BLE like an HTTP endpoint and sending text. Ask each project team which single value their device must send, and how many bytes it really needs.}
+  \note{Close the technical part here. The recurring mistake is treating BLE like an HTTP endpoint and sending text. Ask students how many bytes a temperature and battery reading actually need when packed as integers.}
 \end{frame}
 
 % =====================================================================

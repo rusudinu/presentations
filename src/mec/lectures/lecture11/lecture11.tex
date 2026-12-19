@@ -58,7 +58,7 @@ GetDashboard(user_id: 42)
       \end{takeaway}
     \end{column}
   \end{columns}
-  \note{Ask the room how many endpoints their ADMD project needed just to render one screen. That number is the argument for RPC before protobuf is even mentioned.}
+  \note{Ask the room how many endpoints their ADMD app needed just to render one screen. That number is the argument for RPC before protobuf is even mentioned.}
 \end{frame}
 
 \begin{frame}[eyebrow=Contracts]{Choosing between REST and gRPC}
@@ -80,7 +80,7 @@ GetDashboard(user_id: 42)
   \vskip 2mm
   \begin{takeaway}{gRPC fits where you own both ends of the call; REST fits where you do not.}
   \end{takeaway}
-  \note{This table is the decision your team makes for project requirement four. Point out that a public, discoverable API is the one case where REST is still the right default.}
+  \note{Walk through the five rows as an architecture decision. Point out that a public, discoverable API called by third parties is the case where REST remains the right default.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Contracts]{The .proto contract}
@@ -248,7 +248,7 @@ func (s *server) WatchReadings(
       \muted{ctx is still the deadline or the client's cancel. stream.Send fails once nobody is listening, and returning ends the stream cleanly.}
     \end{column}
   \end{columns}
-  \note{This is the shape Lab 6 uses for live sensor readings, and the shape project requirement four needs if a team picks gRPC over FFI.}
+  \note{This is the exact shape Lab 6 uses to stream live sensor readings from Go to Flutter.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Implementing]{Server streaming: the Dart side}
@@ -453,10 +453,10 @@ message Reading {
   \end{columns}}
   \begin{takeaway}{Batch, set a deadline, cancel on dispose.}
   \end{takeaway}
-  \note{This is where Lecture 7's background execution material and this lecture meet. A team whose project needs a live gRPC stream while backgrounded will find it does not survive on iOS. Keepalive pings are not free either: they hold the connection open and wake the radio, so tune the interval.}
+  \note{This is where Lecture 7's background execution material and this lecture meet. An app that expects a live gRPC stream to stay open while backgrounded will find it does not survive on iOS. Keepalive pings are not free either: they hold the connection open and wake the radio, so tune the interval.}
 \end{frame}
 
-\divider{Part 5 · Reaching everywhere}{Browser support and the project}[gRPC-Web, Connect, Lab 6]
+\divider{Part 5 · Reaching everywhere}{Browser support and Lab 6}[gRPC-Web, Connect, Lab 6]
 
 \begin{frame}[fragile,eyebrow=gRPC]{gRPC-Web and Connect}
   \begin{columns}[T]
@@ -479,18 +479,19 @@ http.ListenAndServe(":8080", mux)
       \muted{A Flutter web build cannot open a raw gRPC connection.}
     \end{column}
   \end{columns}
-  \note{If a team's project ships a Flutter web build, this is the slide that tells them why a raw gRPC channel will not compile for that target. Connect ships Go, TypeScript and Swift clients, and a Dart one is only on the roadmap, so a Flutter web client still talks gRPC-Web.}
+  \note{If an app ships a Flutter web build alongside mobile, this slide explains why a raw gRPC channel fails on web. Connect ships Go, TypeScript and Swift clients, and a Dart one is only on the roadmap, so a Flutter web client still talks gRPC-Web.}
 \end{frame}
 
-\begin{frame}[eyebrow=Project]{gRPC in Lab 6 and the project}
+\begin{frame}[eyebrow=Lab 6]{gRPC in Lab 6}
   \vskip 3mm
-  \begin{grid}[2]
-    \cell[\faServer]{Lab 6}{One .proto with a unary call and a server-streaming call, a Go server, and a generated Dart client. The stream updates live, canceling stops it, and a two-second deadline fails a call against a server that sleeps three seconds.}
-    \cell[\faIcon{tasks}]{The project}{Requirement four accepts gRPC as one boundary choice: a Go server with a generated Dart client, alongside FFI or a platform channel from Lecture 12.}
+  \begin{grid}[3]
+    \cell[\faCode]{Contract and stubs}{Write one \code{.proto} with a unary call and a server-streaming call, then generate Go and Dart stubs with \code{protoc}.}
+    \cell[\faServer]{Go server, Dart client}{Run the Go server locally, call both RPCs from Flutter, and render the incoming stream live.}
+    \cell[\faClock]{Deadlines and cancel}{Cancel the subscription cleanly on stop, and prove a 2-second deadline fails against a 3-second server sleep.}
   \end{grid}
-  \begin{takeaway}{The exact commands and acceptance criteria are in the Lab 6 handout.}
+  \begin{takeaway}{The exact \code{protoc} commands and acceptance criteria are in the Lab 6 deck.}
   \end{takeaway}
-  \note{Preview Lab 6 concretely: a .proto with one unary and one server-streaming call, generated stubs, a running server, a Flutter client, a deadline and a cancel.}
+  \note{Preview Lab 6 concretely: a .proto with one unary and one server-streaming call, generated stubs, a running Go server, a Flutter client, a deadline and a cancel.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}

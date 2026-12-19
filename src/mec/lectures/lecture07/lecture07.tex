@@ -115,7 +115,7 @@ void didChangeAppLifecycleState(
   \begin{takeaway}{Sync on resume and on regaining connectivity.}
     A resume handler and a connectivity handler will do more syncing than any background scheduler.
   \end{takeaway}
-  \note{This callback is the single most useful piece of the lecture for the project. Show that resuming and regaining connectivity are the two triggers that always fire, and that everything in the next three sections is an optimization on top of them.}
+  \note{This callback is the single most useful piece of the lecture for real apps. Show that resuming and regaining connectivity are the two triggers that always fire, and that everything in the next three sections is an optimization on top of them.}
 \end{frame}
 
 % =====================================================================
@@ -172,7 +172,7 @@ void didChangeAppLifecycleState(
   \begin{takeaway}{A foreground service is not a way to avoid the scheduler.}
     Use one for work that is ongoing, user-initiated and user-visible: a recorded track, a live sensor session, an upload the user just asked for.
   \end{takeaway}
-  \note{For the project this is the right tool for a live MQTT or BLE session that must survive the screen turning off. Make clear it is not the right tool for periodic sync, which is what the next slide is for. Since Android 15 the data sync and media processing types are also capped at about six hours in any 24-hour period, so a permanent connection cannot be parked there either.}
+  \note{A foreground service is the right tool on Android for a live MQTT or BLE session that must survive the screen turning off. Make clear it is not the right tool for periodic sync, which is what the next slide is for. Since Android 15 the data sync and media processing types are also capped at about six hours in any 24-hour period, so a permanent connection cannot be parked there either.}
 \end{frame}
 
 \begin{frame}[eyebrow=Android]{WorkManager}
@@ -308,7 +308,7 @@ void didChangeAppLifecycleState(
   \begin{takeaway}{Use a visible notification when the user must know.}
     A visible alert is delivered reliably. A silent one is best effort, on both platforms.
   \end{takeaway}
-  \note{This is the design rule for the project: the push says that there is news, and the app decides what to fetch. Teams that put the payload in the push discover that a share of their messages never arrives and the data is gone with them.}
+  \note{This is the core rule for push-driven sync: the push says that there is news, and the app decides what to fetch. Apps that put the data only in the push payload lose data whenever a silent push is throttled or dropped.}
 \end{frame}
 
 \begin{frame}[eyebrow=iOS]{Android and iOS compared}
@@ -329,7 +329,7 @@ void didChangeAppLifecycleState(
   \begin{takeaway}{The guarantees differ by platform.}
     Android promises the work happens eventually. iOS only promises to offer the chance.
   \end{takeaway}
-  \note{Have the students copy this table. It is the map they will use in Lab 4 and in the project. Emphasize the last row: iOS has no equivalent of an exact alarm, so a scheduled reminder is a local notification and nothing else.}
+  \note{Have the students copy this table. It is the map they will use in Lab 4 and whenever they design background work. Emphasize the last row: iOS has no equivalent of an exact alarm, so a scheduled reminder is a local notification and nothing else.}
 \end{frame}
 
 % =====================================================================
@@ -393,7 +393,7 @@ Workmanager().registerPeriodicTask('sync',
   \begin{takeaway}{Pick the tool by the shape of the work.}
     Periodic and deferrable goes to workmanager. Continuous and visible goes to a foreground service.
   \end{takeaway}
-  \note{For the project, a team streaming MQTT while the screen is off needs this on Android and needs a different story on iOS. Tell them to decide that story early rather than discovering it during the demo. Check the package first: it has had no release since late 2024, so it may need a pinned Gradle or Android SDK version to build.}
+  \note{An app that streams MQTT while the screen is off needs a foreground service on Android and a different design on iOS. Decide that platform split before writing the feature. Check the package first: it has had no release since late 2024, so it may need a pinned Gradle or Android SDK version to build.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Flutter]{Waking the app with a data message}
@@ -454,7 +454,7 @@ FirebaseMessaging
     \cell[\faIcon{window-restore}]{Show UI}{No dialogs and no navigation from a background isolate. A notification is the only channel.}
     \cell[\faIcon{hourglass-half}]{Assume time passed}{Read the clock and the stored cursor on wake. Never assume one interval went by.}
   \end{grid}
-  \note{Read this list slowly. Every item here is something a student will try in the project. The last one is subtle: code that computes a delta from an assumed interval breaks the moment the system skips a run, which it will.}
+  \note{Read this list slowly. Every item here is a common mistake in mobile background code. The last one is subtle: code that computes a delta from an assumed interval breaks the moment the system skips a run, which it will.}
 \end{frame}
 
 % =====================================================================
@@ -539,8 +539,8 @@ adb bugreport report.zip
       \lead{iOS: the energy gauge}{The debug navigator rates energy impact live, and Instruments has an energy template. MetricKit reports the same categories from real users.}
     \end{column}
   \end{columns}
-  \begin{takeaway}{Measure one number for the project.}
-    The project asks for a claim you measured, with the method written down.
+  \begin{takeaway}{Force idle on your desk instead of waiting overnight.}
+    Reproducing Doze with \code{adb} catches background bugs in seconds, before release.
   \end{takeaway}
   \note{Demonstrate the force-idle command if there is a device on the desk. It turns a bug that takes a night to reproduce into one that takes ten seconds. The standby bucket command answers most reports of the form "it works on my phone".}
 \end{frame}
@@ -569,7 +569,7 @@ adb bugreport report.zip
   \end{enumerate}
   \vskip 4mm
   \kv{Further reading}{\link{https://developer.android.com/training/monitoring-device-state/doze-standby}{Doze and App Standby} · \link{https://developer.android.com/topic/libraries/architecture/workmanager}{WorkManager} · \link{https://developer.apple.com/documentation/backgroundtasks}{BackgroundTasks} · \link{https://pub.dev/packages/workmanager}{pub.dev/packages/workmanager}}
-  \note{Close by connecting the three points to the project: the offline-first requirement depends on point two, and the measured claim is easiest to make about point three. Point at Lab 4 as the next step.}
+  \note{Close by connecting the three points to upcoming labs: Lab 4 builds a periodic background task, and Lab 5 builds offline-first sync on top of resume and reconnect triggers.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

@@ -201,7 +201,7 @@ class Hlc implements Comparable<Hlc> {
   \end{tabular}}
   \vskip 2mm
   \muted{Most apps need two of these: merge by field for documents, first writer wins for money.}
-  \note{Insist that these are product decisions with a technical cost, not the other way round. Ask each project team which row their main entity needs, and make them say it out loud before Lab 5.}
+  \note{Insist that these are product decisions with a technical cost, not the other way round. Ask students which row fits a notes app, an inventory count, and a seat reservation before Lab 5.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Strategies]{Last writer wins}
@@ -245,7 +245,7 @@ Note resolve(Note l, ServerNote r) =>
   \begin{takeaway}{First writer wins needs a natural key.}
     Without one the two creates are two different rows, and the rule never fires. A unique constraint on the server enforces it, not a timestamp.
   \end{takeaway}
-  \note{Connect this back to the create-and-create shape from Part 1. Ask the teams what the natural key of their main entity is. If they cannot name one, duplicates will show up in the demo.}
+  \note{Connect this back to the create-and-create shape from Part 1. Ask the room what natural key prevents duplicate items in a shared list; without one, concurrent creates always produce two rows.}
 \end{frame}
 
 \begin{frame}[eyebrow=Strategies]{Merge by field}
@@ -516,7 +516,7 @@ class OrSet<E> {
   \begin{takeaway}{Pick the retention window on day one.}
     Purge tombstones older than, say, 90 days, and make a device offline longer than that do a full resync instead of a delta.
   \end{takeaway}
-  \note{Say that the retention window is the honest engineering answer to a problem with no clean theoretical answer on a consumer device. Make the teams handle the full resync path: a phone left in a drawer over the summer will hit it.}
+  \note{Say that the retention window is the practical engineering answer to a problem with no clean theoretical answer on a consumer device. Every client still needs a full resync path: a phone left in a drawer over the summer will hit it.}
 \end{frame}
 
 \begin{frame}[eyebrow=Costs]{CRDT storage overhead}
@@ -546,7 +546,7 @@ class OrSet<E> {
   \note{Repeat the strongest line: a CRDT cannot express an invariant that spans replicas, and no amount of cleverness changes that. A team that needs one needs a coordination point, which usually means the server owns that field.}
 \end{frame}
 
-\begin{frame}[eyebrow=Costs]{Choosing a strategy for the project}
+\begin{frame}[eyebrow=Costs]{Choosing a conflict strategy}
   {\usebeamerfont{small}
   \begin{tabular}{@{}lll@{}}
     \toprule
@@ -560,10 +560,10 @@ class OrSet<E> {
     \bottomrule
   \end{tabular}}
   \vskip 2mm
-  \begin{takeaway}{The project asks for a stated conflict rule.}
-    Lab 5 in week 10 builds the outbox, the drain loop and delta sync. Name your rule per entity, and let the demo show it firing.
+  \begin{takeaway}{Pick the conflict rule per entity, not per app.}
+    Lab 5 in week 10 builds the outbox, the drain loop, delta sync, and server-version last writer wins with a visible conflict marker.
   \end{takeaway}
-  \note{Be concrete about the defense: the team will be asked to reproduce a conflict on two devices and explain which rule fired. A simple rule they can explain scores better than a CRDT they cannot.}
+  \note{Walk through the five rows as a decision table. Emphasize that a simple rule an engineer can test on two emulators and explain clearly beats a complex CRDT nobody on the team can debug.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}
@@ -575,7 +575,7 @@ class OrSet<E> {
   \end{enumerate}
   \vskip 4mm
   \kv{Further reading}{\link{https://crdt.tech}{crdt.tech, the catalog and the papers} · \link{https://www.inkandswitch.com/local-first/}{inkandswitch.com/local-first} · \link{https://jaredforsyth.com/posts/hybrid-logical-clocks/}{hybrid logical clocks, explained}}
-  \note{Close by asking every team to name their conflict rule out loud before they leave. Point at Lab 5 in week 10 as the place where the rule stops being a slide and starts being code they have to demonstrate.}
+  \note{Close by pointing at Lab 5 in week 10: students will test concurrent offline edits from two instances against the Go sync server and verify both converge on the same value.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

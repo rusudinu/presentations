@@ -159,7 +159,7 @@
   \begin{takeaway}{Pick by cost shape and operational load.}
     Spiky or unknown favors serverless. Steady and predictable favors one small VPS.
   \end{takeaway}
-  \note{This table is the one slide worth photographing. Every project team will face this choice for the backend in Lab 5 and Lab 6, and the honest answer for a semester project is usually one small VPS.}
+  \note{This table summarizes the deployment trade-off. Walk through when a team starts on scale-to-zero Cloud Run and what traffic pattern eventually pushes them onto a predictable VPS.}
 \end{frame}
 
 \begin{frame}[eyebrow=Serverless]{Writing code for a FaaS runtime}
@@ -247,7 +247,7 @@ final res = await dio.post(
     \end{column}
   \end{columns}
   \muted{\code{Reading.fromJson(res.data)} decodes the reply. The JSON tags are the contract between Go and Dart.}
-  \note{Live demo: go run the file, curl the endpoint with a JSON body, then point the Flutter app at it. Total moving parts: one file and one binary. This is the whole backend a semester project usually needs.}
+  \note{Live demo: go run the file, curl the endpoint with a JSON body, then point the Flutter app at it. Total moving parts: one file and one static binary, the same shape used in Lab 5.}
 \end{frame}
 
 \begin{frame}[eyebrow=Go backends]{Thundering herds and hedged requests}
@@ -316,7 +316,7 @@ type Page struct {
   \begin{takeaway}{Additive changes are free.}
     Anything else needs a new version number.
   \end{takeaway}
-  \note{The failure mode students will hit in the project is renaming a JSON field mid-semester and breaking every teammate's app at once. A new version number, or an additive field, avoids that entirely.}
+  \note{The classic mobile failure mode is renaming a JSON field on the server and breaking every already-installed client at once. A new version path, or an additive field, avoids that entirely.}
 \end{frame}
 
 \begin{frame}[eyebrow=API design]{ETags and conditional requests}
@@ -430,7 +430,7 @@ WantedBy=multi-user.target
       \muted{\code{Restart=always} with a short \code{RestartSec} means a crash recovers in about two seconds.}
     \end{column}
   \end{columns}
-  \note{Point out that this is the whole operational story for a project backend: one unit file, one restart policy, one environment file. Nothing here needs Kubernetes.}
+  \note{Point out that for a single-server mobile backend, this is the whole operational setup: one unit file, one restart policy, one environment file. Nothing here needs Kubernetes.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Deploying]{Environment variables and secrets}
@@ -499,18 +499,17 @@ logger.Info("reading saved",
   \note{Log the boring successful requests too, not just the errors: status code, duration, and device identifier on every call is what tells you the baseline changed before it becomes an outage.}
 \end{frame}
 
-\begin{frame}[eyebrow=Deploying]{Project backend requirements}
+\begin{frame}[eyebrow=Deploying]{Go backends in Labs 5 and 6}
   \vskip 1mm
   \begin{itemize}
-    \item Lab 5's sync server is this lecture in miniature: a small Go program, an in-memory list with a version per row, one endpoint that accepts offline writes and returns what changed since a cursor.
-    \item Lab 6 adds gRPC (Lecture 11) to the same binary: one unary call and one server-streaming call, both served from the process that already answers HTTP.
-    \item Keep it on one small VPS or one Cloud Run service for the whole semester.
-    \item Everything in this lecture applies at project scale: environment variables for broker and database URLs, a health check the grading script can poll, and structured logs.
+    \item Lab 5 runs a small Go sync server: an in-memory store with a version per row, accepting offline outbox writes and returning deltas since a cursor.
+    \item Lab 6 moves to gRPC (Lecture 11): a Go server implementing one unary call and one server-streaming call for live readings, called from a generated Dart client.
+    \item Both servers run locally with \code{go run} during the lab and compile to a single static binary for deployment.
+    \item Production habits still apply: configuration from environment variables, a \code{/healthz} endpoint, and structured JSON logs.
   \end{itemize}
-  \begin{takeaway}{The project backend is small on purpose.}
-    The skill being graded is running it correctly, not scaling it.
+  \begin{takeaway}{Keep the server simple so the mobile contract stays clear.}
   \end{takeaway}
-  \note{Reassure the room: nobody needs Kubernetes for this project. One VPS, one binary, one systemd unit, and the checklist from this lecture is a complete, defensible backend.}
+  \note{Connect today's deployment checklist to the next two labs. Both Lab 5 and Lab 6 run a self-contained Go server alongside the Flutter app, using the standard library and gRPC tools covered here and in Lecture 11.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}

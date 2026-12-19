@@ -13,14 +13,14 @@
 \titleframe
 
 \objectivesframe{
-  \cell[\faGraduationCap]{Course plan}{The 14 lectures, the 7 labs, the 7 project sessions, and how the 10 points are earned.}
+  \cell[\faGraduationCap]{Course plan}{The 14 lectures, the 7 labs, and how the 100 points are earned.}
   \cell[\faIcon{mobile-alt}]{Device spectrum}{Where a phone, a single-board computer and a microcontroller sit, and how their budgets differ.}
   \cell[\faCode]{Compilation models}{Compilers, interpreters, JIT and AOT, and why Dart is built both ways.}
   \cell[\faRecycle]{Memory on a phone}{What a garbage collector does for you, and what it costs inside a frame.}
 }
 
 % =====================================================================
-\divider{Part 1 · Orientation}{Course organization}[Lectures, labs, project, grading]
+\divider{Part 1 · Orientation}{Course organization}[Lectures, labs, grading]
 
 \begin{frame}[eyebrow=Orientation]{Instructors}
   \vskip 3mm
@@ -96,14 +96,14 @@
   \note{Point out the arc: the device side first, then the phone side, then the server side, then measurement. Tell students that every lecture deck goes on Moodle the same day it is presented.}
 \end{frame}
 
-\begin{frame}[eyebrow=Orientation]{Labs and project sessions}
+\begin{frame}[eyebrow=Orientation]{The 7 labs}
   \vskip 1mm
   {\usebeamerfont{small}
   \begin{tabular}{@{}rll@{}}
     \toprule
     \thead{Week} & \thead{Deck} & \thead{Lab} \\
     \midrule
-    2 & lab01 & Toolchain, board, broker, project kickoff \\
+    2 & lab01 & Toolchain, board, and local broker \\
     4 & lab02 & A sensor reading to the phone over MQTT \\
     6 & lab03 & BLE: a peripheral and a Flutter central \\
     8 & lab04 & Phone sensors and a background task \\
@@ -113,22 +113,34 @@
     \bottomrule
   \end{tabular}}
   \vskip 1mm
-  \muted{Lecture weekly, lab in even weeks, project in odd weeks. Every session is 2 hours.}
-  \note{Make the lab rule concrete now: labs are individual, and each one is presented to the lab instructor at the end of its own session. Say that a lab cannot be presented in a later session.}
+  \muted{Lectures run weekly, labs run in even weeks. Every session is 2 hours.}
+  \note{Point out how the seven labs follow the lecture arc: hardware and MQTT first, then BLE, sensors and background work, offline sync, and gRPC before the week 14 practical test.}
 \end{frame}
 
 \begin{frame}[eyebrow=Orientation]{Grading}
   \vskip 4mm
-  \begin{grid}[3]
+  \begin{grid}[2]
     \bignum{40 p}{final exam, 1 hour, in the exam session}
-    \bignum{30 p}{laboratory and assignments}
-    \bignum{15 p}{lab test, 1 hour, in week 14}
-    \bignum{15 p}{team project, teams of at most 3}
+    \bignum{40 p}{laboratory and assignments}
+    \bignum{20 p}{lab test, 1 hour, in week 14}
     \bignum{50}{points needed to pass}
   \end{grid}
   \begin{takeaway}{Sixty of the hundred points come from work done during the semester.}
   \end{takeaway}
   \note{Read the split out loud once and then move on. The message students need is that continuous work dominates, so falling behind in the labs is the usual way to fail this course.}
+\end{frame}
+
+\begin{frame}[eyebrow=Orientation]{Lab work and presentation}
+  \vskip 2mm
+  \begin{grid}[3]
+    \cell[\faIcon{mobile-alt}]{Individual work}{Every lab builds on your own copy of the Flutter app from ADMD.}
+    \cell[\faMicrochip]{Hardware or simulator}{Bring a supported board, or run the device side in the Wokwi simulator.}
+    \cell[\faIcon{chalkboard-teacher}]{Present at the end}{Run your work for the lab instructor at the end of the session and explain your code.}
+  \end{grid}
+  \begin{takeaway}{Every lab is graded live, at the end of its own session.}
+    A lab cannot be presented in a later session.
+  \end{takeaway}
+  \note{Make the lab rule concrete now: labs are individual, and each one is presented to the lab instructor at the end of its own session. Say plainly that a lab cannot be presented in a later session, and that the Wokwi simulator is accepted whenever hardware is missing.}
 \end{frame}
 
 \begin{frame}[eyebrow=Orientation]{Concept presentations}
@@ -150,40 +162,6 @@
   \begin{takeaway}{Claim a topic in the first three weeks.}
   \end{takeaway}
   \note{Open the shared sheet on the projector and show that claiming is first come, first served.}
-\end{frame}
-
-\begin{frame}[eyebrow=Orientation]{Project requirements}
-  \vskip 2mm
-  \begin{grid}[3]
-    \cell[\faMicrochip]{1. A device component}{A TinyGo program on a board, or in the Wokwi simulator, reading a sensor.}
-    \cell[\faWifi]{2. Device to phone}{The app shows the reading live, over MQTT or over BLE.}
-    \cell[\faDatabase]{3. Offline-first}{The app works with no network and syncs later, with a conflict rule you state.}
-    \cell[\faServer]{4. gRPC or FFI}{A Go server with a generated Dart client, or native code called from Dart.}
-    \cell[\faClock]{5. A measured claim}{One number you measured: energy, latency, payload size or frame time, with the method.}
-    \cell[\faLock]{Entry conditions}{State in BLoC, real authentication, one WebSocket screen. Your ADMD app has these.}
-  \end{grid}
-  \note{Stress that the project extends the ADMD app rather than starting a new one, so the hours go into device and sync work. All five requirements are needed for approval, not four out of five.}
-\end{frame}
-
-\begin{frame}[eyebrow=Orientation]{Project milestones}
-  \vskip 2mm
-  {\usebeamerfont{small}
-  \begin{tabular}{@{}rl@{}}
-    \toprule
-    \thead{Week} & \thead{What must be true at the end of the session} \\
-    \midrule
-    1 & Team formed, at most 3 people, and the idea approved \\
-    3 & The device streams a reading to a serial console \\
-    5 & The app receives that reading over MQTT or BLE \\
-    7 & Offline mode works, and the queued writes sync \\
-    9 & gRPC or FFI is integrated and called from the app \\
-    11 & The measurement is done, and the app is polished \\
-    13 & Demo and defense \\
-    \bottomrule
-  \end{tabular}}
-  \vskip 3mm
-  \muted{Teams of at most 3. Approved in Lab 1, defended in the last project session.}
-  \note{Tell teams to treat week 3 as the real deadline: a board that never prints anything to serial is the failure mode that kills projects. Encourage the simulator if hardware delivery looks uncertain.}
 \end{frame}
 
 \begin{frame}[eyebrow=Orientation]{Prerequisites}
@@ -333,7 +311,7 @@
   \kv{Where the semester goes}{Lectures 3 and 4 build the left box. Lectures 5 to 9 build the middle box. Lectures 10 and 11 build the right box.}
   \begin{takeaway}{The phone is the only device in the chain with a screen, a battery worth charging and a network stack you trust.}
   \end{takeaway}
-  \note{Draw the three boxes on the board and keep them there for the rest of the lecture. This picture is the shape of the project, so students should recognize it when the requirements are graded.}
+  \note{Draw the three boxes on the board and keep them there for the rest of the lecture. Every lab from week 2 to week 12 builds one link in this chain.}
 \end{frame}
 
 % =====================================================================
@@ -480,16 +458,16 @@ flutter build apk --release
 \begin{frame}[eyebrow=Next]{Before Lab 1}
   \vskip 3mm
   \begin{grid}[3]
-    \cell[\faLayerGroup]{Form your team}{At most 3 people. Names and idea on the team sheet before the first project session.}
-    \cell[\faMicrochip]{Choose a board}{Order an ESP32-C3, an ESP32-S3 or a Raspberry Pi Pico, or commit to the Wokwi simulator.}
+    \cell[\faMicrochip]{Choose a board}{Order an ESP32-C3, an ESP32-S3 or a Raspberry Pi Pico, or use the Wokwi simulator.}
+    \cell[\faDownload]{Install Go and TinyGo}{Have both tools on your laptop so Lab 1 goes straight to building and flashing.}
     \cell[\faCode]{Bring a working app}{Your ADMD app, running, with state in BLoC, authentication and one WebSocket screen.}
   \end{grid}
   \vskip 3mm
-  \kv{Also this week}{Claim a concept-presentation topic, and read the five project requirements again before you commit to an idea.}
-  \begin{takeaway}{The team and the board are the two decisions that block everything else.}
-    Both are due in Lab 1, in week 2. A board ordered in week 4 will not arrive in time for Lab 2.
+  \kv{Also this week}{Form a group of at most 3 and claim a concept-presentation topic on the shared sheet.}
+  \begin{takeaway}{Decide between a real board and the simulator before week 2.}
+    A board ordered in week 4 will not arrive in time for Lab 2.
   \end{takeaway}
-  \note{End on the two decisions that block everything else: the team and the board. Remind students that a board ordered in week 4 will not arrive in time for Lab 2.}
+  \note{End on hardware preparation: students using a physical board should order it this week so it arrives before Lab 2. Remind everyone else that Wokwi works in the browser with no delivery wait.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel · rusudinu.com}

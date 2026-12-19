@@ -29,7 +29,7 @@
   \begin{takeaway}{Lecture 11 crossed the network.}
     This lecture stays inside one process, then crosses to a second platform at build time instead of at run time.
   \end{takeaway}
-  \note{Recall the network boundary from Lecture 11 in one sentence, then point at the three boxes: today is about what happens once the bytes are already on the phone. Ask which of the three the room's project already uses without having named it.}
+  \note{Recall the network boundary from Lecture 11 in one sentence, then point at the three boxes: today is about what happens once the bytes are already on the phone. Ask which of the three their Flutter app already uses under the hood through plugins.}
 \end{frame}
 
 % =====================================================================
@@ -379,7 +379,7 @@ final _b = SigBindings(Platform.isAndroid
       \lead{FFI for compute.}{Anything per-frame or per-sample: signal processing, inference, image pipelines.}
     \end{column}
   \end{columns}
-  \note{If a student remembers one sentence from this whole section, it should be this one. Ask for an example from their own project of something that is clearly control, and something that is clearly compute.}
+  \note{If a student remembers one sentence from this whole section, it should be this one. Ask the room for one example in a mobile app that is clearly control, and one that is clearly compute.}
 \end{frame}
 
 % =====================================================================
@@ -460,7 +460,7 @@ actual class KeyValueStore
   \begin{takeaway}{iosMain calls NSUserDefaults directly.}
     No bridge, ordinary Kotlin APIs on both platforms.
   \end{takeaway}
-  \note{Most projects need far less expect/actual than students assume, because Ktor and kotlinx already ship a multiplatform engine for networking, JSON and dates. Reach for expect/actual only for the genuinely platform-specific sliver.}
+  \note{Most shared modules need far less expect/actual than developers assume, because Ktor and kotlinx already ship multiplatform libraries for networking, JSON and dates. Reach for expect/actual only for the genuinely platform-specific sliver.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=KMP]{Source sets}
@@ -543,20 +543,6 @@ struct DeviceView: View {
   \note{Be even-handed. If a team already has separate native apps and native engineers, Kotlin Multiplatform usually fits better. If a small team wants one UI everywhere, Flutter does. Neither answer criticizes the other.}
 \end{frame}
 
-\begin{frame}[eyebrow=Project]{Native interop in the project}
-  \vskip 2mm
-  \lead{Graded requirement 4 asks for gRPC, or FFI, or a platform channel.}{Lecture 11 gave you gRPC. Today gave you the other option: native code called from Dart.}
-  \vskip 2mm
-  \begin{grid}[2]
-    \cell[\faIcon{exchange-alt}]{Reach for a platform channel}{If the work is a one-shot call into an OS feature you cannot reach from Dart: a native sensor API, a permission dialog, a vendor SDK.}
-    \cell[\faBolt]{Reach for dart:ffi}{If the work is per-sample computation you already have as C, C++ or Rust: a filter, a codec, a small inference kernel.}
-  \end{grid}
-  \begin{takeaway}{Pick the one your measured claim can say something about.}
-    Requirement 5 wants one number you measured. A channel call's latency or an FFI call's throughput are both defensible choices, if you show the method.
-  \end{takeaway}
-  \note{Point students at their own project's device component. Most of the class already has a native sensor read they are doing through a plugin; ask whether that plugin is a platform channel or FFI under the hood, and whether they have ever checked.}
-\end{frame}
-
 \begin{frame}[eyebrow=Recap]{Summary}
   \vskip 2mm
   \begin{enumerate}
@@ -564,7 +550,7 @@ struct DeviceView: View {
     \item Channels are for control, FFI is for compute. \muted{Low-frequency intents versus anything on a per-frame or per-sample path.}
     \item Kotlin Multiplatform moves the boundary to build time. \muted{The shared module is native code on both platforms, not a bridge crossed on every call.}
   \end{enumerate}
-  \note{Ask the room to name, out loud, which of the three crossings their own project already uses. Most will realize a plugin they depend on is a platform channel they never had to write by hand.}
+  \note{Ask the room to name, out loud, which of the three crossings their lab app already uses. Most will realize every hardware plugin they depend on is a platform channel they never had to write by hand.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Further reading}
@@ -577,7 +563,7 @@ struct DeviceView: View {
   \begin{takeaway}{Before the exam.}
     Run the channel-versus-FFI benchmark from this lecture on your own phone, in a release build.
   \end{takeaway}
-  \note{Point students at the ffigen link specifically: it is the one most of them will actually need for the project's FFI requirement, more than the raw dart:ffi documentation.}
+  \note{Point students at the ffigen link specifically: in real C interop work, generated bindings save far more bugs than hand-writing dart:ffi lookups.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

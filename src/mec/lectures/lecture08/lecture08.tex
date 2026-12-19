@@ -32,7 +32,7 @@
   \muted{Worse than no signal is lie-fi: the interface reports a connection, and the request hangs until the timeout fires.}
   \begin{takeaway}{An offline-first app has no offline error path.}
   \end{takeaway}
-  \note{This is the lecture the semester project needs: requirement 3 asks for offline-first with a stated conflict rule, and no lab before Lab 5 covers it. Ask the room what their app currently does when a request hangs instead of failing outright.}
+  \note{Lab 5 puts this architecture into code: offline writes, an outbox, delta sync, and a stated conflict rule. Ask the room what their app currently does when a request hangs instead of failing outright.}
 \end{frame}
 
 \begin{frame}[eyebrow=Offline-first]{Common causes of connectivity loss}
@@ -88,16 +88,17 @@
   \note{Correct the common misreading out loud: CAP does not say pick two of three. It says during a partition, pick one of two. On a phone the partition is not rare, so the choice is effectively made before the app ships.}
 \end{frame}
 
-\begin{frame}[eyebrow=Offline-first]{Offline support in the project}
+\begin{frame}[eyebrow=Offline-first]{Three pieces of offline sync}
   \vskip 2mm
-  \begin{grid}[2]
-    \cell[\faIcon{list-ol}]{Requirement 3 of 5}{The app must work with no network and sync later, with a stated conflict rule.}
-    \cell[\faClock]{Milestone 7}{By the seventh project session the app runs offline and syncs. Lab 5 builds this.}
+  \begin{grid}[3]
+    \cell[\faDatabase]{1. Local source of truth}{The UI reads and watches local tables only, never a network response directly.}
+    \cell[\faIcon{inbox}]{2. Transactional outbox}{Every local write records a pending mutation in the same database transaction.}
+    \cell[\faIcon{sync-alt}]{3. Delta pull and conflict rule}{A background loop drains the outbox, pulls changes since a cursor, and resolves conflicts.}
   \end{grid}
   \begin{takeaway}{Everything from here builds toward Lab 5.}
-    ADMD Lecture 9 covered local storage. This lecture adds the sync metadata, the outbox, and the drain loop on top of it.
+    ADMD Lecture 9 covered local storage. This lecture adds sync metadata, the outbox, and the drain loop on top of it.
   \end{takeaway}
-  \note{Make the stakes explicit: this is not background theory, it is the exact shape of Lab 5 and half of the project's graded requirements. Point at the milestone table so the room sees the deadline.}
+  \note{Give the map of the rest of the lecture and of Lab 5. Students already saw single-device storage in ADMD Lecture 9; the three boxes here are what turn local storage into a sync engine.}
 \end{frame}
 
 \divider{Part 2 · Local database}{Local database as the source of truth}[Schema, reactive reads, outbox]
@@ -117,7 +118,7 @@
   \begin{takeaway}{Firestore is a managed sync engine you cannot open.}
     ADMD Lecture 9 introduced sqflite. Drift sits on the same SQLite engine, with generated queries.
   \end{takeaway}
-  \note{PowerSync is a middle path worth naming if it comes up, but do not spend time on it: the project needs students to own the database directly. Lecture 10 covers the backend that Drift eventually syncs with.}
+  \note{PowerSync is a middle path worth naming if it comes up, but do not spend time on it: Lab 5 has students build the outbox and sync loop directly on Drift. Lecture 10 covers the Go backend that Drift syncs with.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Local database]{A Drift table with sync metadata}
@@ -394,7 +395,7 @@ GET /sync?since=2026-08-01T09:14:22Z
   \begin{takeaway}{Sync on events, not on a timer.}
     App resumed, connectivity returned, or the user asked. A fixed interval wastes battery.
   \end{takeaway}
-  \note{Land on the delta-on-trigger row: it is the default for the project unless the team specifically needs live push, which is more infrastructure than the offline-first requirement asks for.}
+  \note{Land on the delta-on-trigger row: it is the right default for most mobile apps unless a feature specifically requires live push.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Sync engine]{Background sync}

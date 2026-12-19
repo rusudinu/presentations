@@ -4,8 +4,8 @@
 
 \course[MEC]{Mobile and Embedded Computing}
 \decklabel{Lab 1}
-\title{Toolchain, board, broker, and project kickoff}
-\subtitle{TinyGo, a blinking LED, a local MQTT broker, team setup}
+\title{Toolchain, board, and local broker}
+\subtitle{TinyGo, a blinking LED, and a local MQTT broker}
 \author{Dinu-Ștefan Rusu}
 \date{Week 2}
 
@@ -17,7 +17,7 @@
   \vskip 2mm
   \begin{grid}[2]
     \cell[\faMicrochip]{Put code on a device}{Install TinyGo, build the blink program for your board or for the simulator, flash it, and read what it prints on the serial console.}
-    \cell[\faServer]{Run your own broker}{Install Mosquitto, publish and subscribe from the command line, then agree on a project idea that meets all five requirements.}
+    \cell[\faServer]{Run your own broker}{Install Mosquitto locally, start it in verbose mode, and verify publish and subscribe with wildcard topics from the command line.}
   \end{grid}
   \vskip 8mm
   \taskmeta{Time}{2 hours}{Present}{To the lab instructor, at the end of this lab}
@@ -25,7 +25,7 @@
   \muted{Bring a board if you have one. If you do not, Task III replaces Task II and is worth the same.}
 \end{frame}
 
-\begin{frame}[fragile,eyebrow=Setup]{Project folder}
+\begin{frame}[fragile,eyebrow=Setup]{File layout}
   \begin{steps}
     \item Work in your own copy of the Flutter app from ADMD. Every lab adds to it.
     \item Create the folder this lab writes into:
@@ -35,7 +35,7 @@ mkdir -p device/blink
     \item Present your work to the lab instructor at the end of the lab.
   \end{steps}
   \begin{hint}
-    Labs are individual. The team you form in Task V is for the project.
+    Labs are individual. Each lab is graded live at the end of its own session.
   \end{hint}
 \end{frame}
 
@@ -194,43 +194,6 @@ mosquitto_pub -h localhost \
   \end{columns}
 \end{frame}
 
-\begin{frame}[eyebrow=Task V]{Team and project idea}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \begin{steps}
-        \item Form a project team of at most three. Fill one row in the team sheet in the Teams channel: the names, and the idea in one paragraph.
-        \item Add one line for each of the five requirements on the next slide.
-        \item Show it to me during this lab. Milestone 1 is the team and the idea approved.
-      \end{steps}
-    \end{column}
-    \begin{column}{0.41\textwidth}
-      \kv{Done when}{}
-      \begin{checklist}
-        \item The sheet row is filled.
-        \item The row names the sensor, the transport, and the conflict rule.
-        \item The idea is approved.
-      \end{checklist}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[eyebrow=Reference]{Project requirements}
-  {\usebeamerfont{small}
-  \begin{tabular}{@{}p{0.30\textwidth}p{0.62\textwidth}@{}}
-    \toprule
-    \thead{Requirement} & \thead{True at the defense} \\
-    \midrule
-    Device component & A TinyGo program on a board or in Wokwi, reading a sensor. \\
-    Device to phone & The reading arrives over MQTT or BLE and the app shows it live. \\
-    Offline-first & The app works with no network, syncs later, states its conflict rule. \\
-    One boundary & Either gRPC with a Go server, or FFI, or a platform channel. \\
-    A measured claim & One number your team measured, with the method. \\
-    \bottomrule
-  \end{tabular}}
-  \begin{takeaway}{All five, or the project is not approved.}
-  \end{takeaway}
-\end{frame}
-
 \begin{frame}[embedded,eyebrow=Troubleshooting]{Flashing and serial port errors}
   \vskip 2mm
   \trouble{permission denied: /dev/ttyUSB0}{Your user is not in the serial port group. Add yourself to \code{dialout} on Debian and Ubuntu, or \code{uucp} on Arch, then log out and back in. Do not flash with sudo.}
@@ -252,9 +215,9 @@ mosquitto_pub -h localhost \
     \cell[\faServer]{Proof it talks}{The two terminals from Task IV, subscriber and publisher, with the messages visible.}
   \end{grid}
   \vskip 4mm
-  \kv{Also}{The board and the target name you used, and your project team's row in the sheet.}
+  \kv{Also}{The board and the target name you used.}
 \end{frame}
 
-\closingframe{Presentation}{Blink and serial output shown live · idea approved}
+\closingframe{Presentation}{Blink and serial output shown live · broker publish and subscribe}
 
 \end{document}

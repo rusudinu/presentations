@@ -281,7 +281,7 @@ void _detect(double m, double baseline) {
   \end{tabular}}
   \vskip 3mm
   \muted{The mode is a request. With no satellite lock, asking for \code{high} gets a network fix and a large accuracy radius, not an error.}
-  \note{Make them choose a mode for the project before they write any code. Most student features need medium and ask for bestForNavigation out of habit. That habit is worth several percent of the battery every hour.}
+  \note{Make students justify the accuracy mode before they write any code. Most features need medium and ask for bestForNavigation out of habit. That habit is worth several percent of the battery every hour.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Location]{Location permission declarations}
@@ -334,7 +334,7 @@ Future<bool> ensureLocation() async {
   \end{tabular}}
   \vskip 3mm
   \muted{Design for approximate first, or the feature is broken for a large share of your users.}
-  \note{Ask the room how many have Precise Location turned off for at least one app. There are always a few hands. Then ask what their project app does when the accuracy radius is two kilometers, because that is the case they have to handle.}
+  \note{Ask the room how many have Precise Location turned off for at least one app. There are always a few hands. Then ask what an app should show when the accuracy radius is two kilometers, because that is a normal operating case.}
 \end{frame}
 
 \begin{frame}[eyebrow=Location]{Background location}
@@ -524,10 +524,10 @@ NfcManager.instance.startSession(
   \begin{takeaway}{Search pub.dev before you write native code.}
     A channel is right when no maintained plugin exists, or when the plugin hides the knob you need.
   \end{takeaway}
-  \note{Give the decision rule out loud: plugin first, channel second, and never a channel per sample because each crossing costs. The project's fourth requirement can be satisfied exactly here, with a channel that reads a sensor no package exposes.}
+  \note{Give the decision rule out loud: plugin first, channel second, and never a channel per sample because each crossing costs. A hardware sensor that no Dart package exposes is the textbook case for an EventChannel in Lecture 12.}
 \end{frame}
 
-\begin{frame}[eyebrow=Energy]{Design rules for the lab and the project}
+\begin{frame}[eyebrow=Energy]{Sensor design rules}
   \vskip 1mm
   \begin{grid}[3]
     \cell[\faClock]{Ask late, stop early}{Subscribe when the screen appears, cancel when it leaves.}
@@ -535,12 +535,12 @@ NfcManager.instance.startSession(
     \cell[\faLock]{Ask in context}{Request it when the user taps the feature, never on launch.}
     \cell[\faDatabase]{Summarize at the edge}{Send a step count, not a sample stream.}
     \cell[\faBolt]{Degrade, do not dead-end}{A denied camera must still leave a working feature.}
-    \cell[\faIcon{ruler}]{Measure one number}{Sensor rate against battery drain is easy to defend.}
+    \cell[\faIcon{ruler}]{Measure the drain}{Compare battery use across two sampling rates on a real phone.}
   \end{grid}
   \begin{takeaway}{Every rule here is checkable in a code review.}
     That is how Lab 4 is graded.
   \end{takeaway}
-  \note{Read these as the acceptance criteria for Lab 4. Every one of them is checkable in a code review, which is how the lab is graded. Point at the last cell as the cheapest route to the project's measurement requirement.}
+  \note{Read these as the acceptance criteria for Lab 4. Every one of them is checkable when students present their running app and walk through the code.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}

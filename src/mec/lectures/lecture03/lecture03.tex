@@ -14,7 +14,7 @@
 
 \objectivesframe{
   \cell[\faMicrochip]{Datasheets}{Core, flash, SRAM, peripherals and clocks, and what those numbers forbid in your code.}
-  \cell[\faBolt]{Execution models}{A super loop with interrupts and timers, or an RTOS with tasks. Know which one your project needs.}
+  \cell[\faBolt]{Execution models}{A super loop with interrupts and timers, or an RTOS with tasks, and when each model fits.}
   \cell[\faPlug]{Peripherals}{GPIO, ADC and PWM, and the difference between I2C, SPI and UART when you pick a sensor.}
   \cell[\faCode]{TinyGo}{Build, flash, read the serial console, and keep the device asleep between readings.}
 }
@@ -154,10 +154,10 @@ button.SetInterrupt(machine.PinFalling,
     Right when    & One sensor, one radio      & Several rates and several deadlines \\
     \bottomrule
   \end{tabular}}
-  \begin{takeaway}{Most student projects belong in the left column.}
+  \begin{takeaway}{Single-sensor nodes belong in the left column.}
     A TinyGo program with goroutines sits between the two: cooperative scheduling, no priorities, and no kernel to configure.
   \end{takeaway}
-  \note{Most student projects are firmly in the left column and should stay there. Say plainly that adding an RTOS to a one-sensor project buys complexity and nothing else.}
+  \note{Single-sensor nodes sit firmly in the left column and should stay there. Say plainly that adding an RTOS to a one-sensor firmware program buys complexity and nothing else.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=Execution]{FreeRTOS}
@@ -187,7 +187,7 @@ button.SetInterrupt(machine.PinFalling,
     \cell[\faBolt]{SPI}{Four wires, one select line per device, megahertz speeds. Displays, flash chips, radios.}
     \cell[\faTerminal]{UART}{Two wires, point to point, a fixed baud rate. Serial logs, GPS modules, modems.}
   \end{grid}
-  \note{Ask which of these the room already used in Computer Architecture or in a hobby project. Say that the machine package in TinyGo exposes all six with one API, so the choice is a hardware choice, not a software one.}
+  \note{Ask which of these the room already used in Computer Architecture or on their own boards. Say that the machine package in TinyGo exposes all six with one API, so the choice is a hardware choice, not a software one.}
 \end{frame}
 
 \begin{frame}[embedded,fragile,eyebrow=Peripherals]{GPIO}
@@ -580,31 +580,20 @@ for {
     \cell[\faServer]{Run a broker}{Install Mosquitto locally and verify publish and subscribe with the command-line clients.}
   \end{grid}
   \vskip 3mm
-  \muted{Bring the team sheet filled in. Lab 1 also approves the project idea.}
+  \muted{Lab 2 builds on this setup by reading an I2C sensor and publishing over MQTT.}
   \note{Say the failure modes out loud so nobody loses the first hour: a permission problem on the serial device, a board that never enters bootloader mode, and the wrong target flag. All three are in the lab troubleshooting slide.}
-\end{frame}
-
-\begin{frame}[embedded,eyebrow=Project]{Project device requirements}
-  \vskip 2mm
-  \begin{grid}[2]
-    \cell[\faMicrochip]{A real device component}{A TinyGo program on a supported board, or in the Wokwi simulator, that reads at least one sensor. Blink alone does not count.}
-    \cell[\faWifi]{One live link to the phone}{The reading reaches the app over MQTT or over BLE, and the app shows it changing. Lecture 4 and Lecture 5 cover both.}
-    \cell[\faClock]{Milestone 3}{By the third project session, the device streams a reading to a serial console. That is this lecture plus one sensor.}
-    \cell[\faIcon{ruler}]{One measured number}{Energy, latency, payload size or frame time, with the method you used. The device side is the easiest place to find one.}
-  \end{grid}
-  \note{Push teams to choose the sensor this week, because delivery time is the real risk. Remind them that the simulator is a legitimate choice and that a working simulated device beats a board that never arrived.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}
   \vskip 2mm
   \begin{enumerate}
     \item A microcontroller is one flat address space with no protection. \muted{SRAM is the resource you run out of, and a peripheral is just an address you write to.}
-    \item Pick the simplest execution model that meets your deadlines. \muted{A super loop with interrupts and timers carries most projects. An RTOS buys priorities and costs RAM.}
+    \item Pick the simplest execution model that meets your deadlines. \muted{A super loop with interrupts and timers carries most sensor nodes. An RTOS buys priorities and costs RAM.}
     \item TinyGo keeps the language and the concurrency model. \muted{It gives up reflection, most of the network stack, and a large part of the library ecosystem.}
   \end{enumerate}
   \vskip 5mm
   \kv{Further reading}{\link{https://tinygo.org/docs/reference/microcontrollers/}{tinygo.org board support table} · \link{https://pkg.go.dev/tinygo.org/x/drivers}{the drivers repository} · \link{https://tinygo.org/docs/tutorials/}{tinygo.org tutorials} · \link{https://wokwi.com}{wokwi.com}}
-  \note{Close on the board support table: it is the one page that decides whether a project is easy or impossible. Next week the same device gets a radio, and the reading finally reaches the phone.}
+  \note{Close on the board support table: always check peripheral and radio support there before buying hardware. Next week the same device gets a radio, and the reading finally reaches the phone.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}
