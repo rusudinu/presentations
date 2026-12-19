@@ -105,8 +105,8 @@
     \midrule
     2 & lab01 & Toolchain, board, and local broker \\
     4 & lab02 & A sensor reading to the phone over MQTT \\
-    6 & lab03 & BLE: a peripheral and a Flutter central \\
-    8 & lab04 & Phone sensors and a background task \\
+    6 & lab03 & Worker isolates and binary telemetry \\
+    8 & lab04 & Lifecycle, batching, and crash-safe flush \\
     10 & lab05 & Offline-first: outbox, sync, one conflict rule \\
     12 & lab06 & gRPC: a Go server and a Dart client \\
     14 & lab07 & Lab test \\
@@ -114,7 +114,7 @@
   \end{tabular}}
   \vskip 1mm
   \muted{Lectures run weekly, labs run in even weeks. Every session is 2 hours.}
-  \note{Point out how the seven labs follow the lecture arc: hardware and MQTT first, then BLE, sensors and background work, offline sync, and gRPC before the week 14 practical test.}
+  \note{Point out how the seven labs follow the lecture arc: toolchain and MQTT first, then binary telemetry on worker isolates, lifecycle and radio-tail batching, offline sync, and gRPC before the week 14 practical test.}
 \end{frame}
 
 \begin{frame}[eyebrow=Orientation]{Grading}
@@ -297,7 +297,7 @@
   \begin{takeaway}{Buy an ESP32-C3, an ESP32-S3 or a Raspberry Pi Pico.}
     If no board arrives in time, the Wokwi simulator is accepted, and Lab 1 names the exact simulator board.
   \end{takeaway}
-  \note{Say the board recommendation plainly and repeat it in Lab 1. Steer students away from the original Xtensa ESP32: TinyGo now drives it and espradio gives it Wi-Fi, but there is still no Bluetooth from TinyGo on that chip, and Lab 3 needs BLE.}
+  \note{Say the board recommendation plainly and repeat it in Lab 1. Steer students away from the original Xtensa ESP32: TinyGo now drives it and espradio gives it Wi-Fi, but there is still no Bluetooth from TinyGo on that chip.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=Embedded]{The phone as hub}

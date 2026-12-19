@@ -4,8 +4,8 @@
 
 \course[MEC]{Mobile and Embedded Computing}
 \decklabel{Lab 4}
-\title{Phone sensors and a background task}
-\subtitle{Step detection, location, background tasks}
+\title{Lifecycle, batching, and crash-safe flush}
+\subtitle{Radio-tail batching, AppLifecycleListener, disk checkpoint, backoff with jitter}
 \author{Dinu-Ștefan Rusu}
 \date{Week 8}
 
@@ -16,8 +16,8 @@
 \begin{frame}[eyebrow=Today]{Lab objectives}
   \vskip 2mm
   \begin{grid}[2]
-    \cell[\faIcon{shoe-prints}]{Count a step from raw motion}{Turn an accelerometer stream into a step count with a threshold and a debounce window, sampling period stated explicitly.}
-    \cell[\faClock]{Make work survive the app closing}{Schedule a workmanager task that keeps running after the user closes the app, and read its result back on the next launch.}
+    \cell[\faBatteryHalf]{Batch for the radio tail}{Buffer outgoing samples and flush only when the batch reaches ten items or ten seconds, cutting radio wake-ups against a local Go server.}
+    \cell[\faClock]{Survive backgrounding and crashes}{Checkpoint buffered items to disk on \code{paused} and \code{hidden}, survive a forced process kill, and recover from outages with jittered backoff.}
   \end{grid}
   \vskip 6mm
   \taskmeta{Time}{2 hours}{Present}{To the lab instructor, at the end of this lab}
@@ -25,219 +25,195 @@
 
 \begin{frame}[fragile,eyebrow=Setup]{Dependencies and file layout}
   \begin{steps}
-    \item Add the four dependencies:
+    \item Add the HTTP client and local preferences package:
 \begin{shell}
-flutter pub add sensors_plus geolocator
-flutter pub add workmanager shared_preferences
+flutter pub add http shared_preferences
 \end{shell}
-    \item App code lives in \code{lib/lab4/}. One file per task.
-    \item Run the app once before changing anything, ideally on a real device.
+    \item Put the Go server in \code{server/lab4/main.go} and app code in \code{lib/lab4/}.
+    \item Start the Go server first, then run the app on an Android emulator or iOS simulator.
   \end{steps}
-  \begin{hint}[Prefer a real device]
-    The accelerometer, GPS and background scheduler all behave differently, sometimes not at all, in the emulator. Keep one nearby for this lab.
+  \begin{hint}[Emulator addresses]
+    Use \code{http://10.0.2.2:8080} from the Android emulator and \code{http://127.0.0.1:8080} from the iOS simulator. No physical phone is required.
   \end{hint}
 \end{frame}
 
-\begin{frame}[embedded,eyebrow=Task I]{Step counter from raw acceleration}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \begin{steps}
-        \item Read \code{accelerometerEventStream}, \code{samplingPeriod: gameInterval} (about 50 Hz).
-        \item Compute the magnitude, $\sqrt{x^2+y^2+z^2}$.
-        \item Track a slow baseline, then cross a threshold above it to count a step.
-        \item Debounce so one footfall cannot count twice, and show the total live.
-      \end{steps}
-    \end{column}
-    \begin{column}{0.41\textwidth}
-      \kv{Done when}{}
-      \begin{checklist}
-        \item The count increases when you shake the phone and stays flat when it is still.
-        \item The sampling period is a named constant, not the default.
-        \item A single footfall cannot count twice.
-      \end{checklist}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[embedded,fragile,eyebrow=Task I]{Threshold and debounce: code}
-\begin{dart}
-accelerometerEventStream(
-  samplingPeriod: SensorInterval.gameInterval,  // ~50 Hz
-).listen((e) {
-  final m = sqrt(e.x*e.x + e.y*e.y + e.z*e.z);
-  _baseline = 0.9*_baseline + 0.1*m;
-  if (!_above && m > _baseline + 1.2 &&
-      DateTime.now().difference(_last) >= _minGap) {
-    _above = true; steps++; _last = DateTime.now();
-  } else if (_above && m < _baseline + 0.4) {
-    _above = false;
-  }
-});
-\end{dart}
-  \muted{\code{\_baseline}, \code{\_above}, \code{\_last} are fields declared once.}
-\end{frame}
-
-\begin{frame}[eyebrow=Task II]{Location and the permission flow}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \begin{steps}
-        \item Check \code{isLocationServiceEnabled} first: a granted permission with the radio off returns nothing.
-        \item Call \code{checkPermission}, then \code{requestPermission} only if it comes back denied.
-        \item If the result is \code{deniedForever}, open the app settings instead of asking again.
-        \item Read one position and show latitude, longitude and the accuracy radius in meters.
-      \end{steps}
-    \end{column}
-    \begin{column}{0.41\textwidth}
-      \kv{Done when}{}
-      \begin{checklist}
-        \item The screen shows a position with its accuracy in meters.
-        \item Denying once, then granting, works with no restart.
-        \item \code{deniedForever} opens Settings instead of looping.
-      \end{checklist}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[fragile,eyebrow=Task II]{Permission declarations}
-\begin{codeblock}[language=XML]
-<!-- android/app/src/main/AndroidManifest.xml -->
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-
-<!-- ios/Runner/Info.plist -->
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Shows your position while the lab screen is open.</string>
-\end{codeblock}
-  \muted{An undeclared Android permission is denied forever, silently. A missing iOS usage string ends the app on its first call.}
-\end{frame}
-
-\begin{frame}[fragile,eyebrow=Task II]{Service, permission, request, deniedForever}
-\begin{dart}
-Future<Position?> readOnce() async {
-  if (!await Geolocator.isLocationServiceEnabled()) return null;
-  var p = await Geolocator.checkPermission();
-  if (p == LocationPermission.denied) {
-    p = await Geolocator.requestPermission();
-  }
-  if (p == LocationPermission.deniedForever) {
-    await Geolocator.openAppSettings();
-    return null;
-  }
-  return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high));
+\begin{frame}[fragile,eyebrow=Reference]{Go wake-up counter server}
+\begin{golang}
+type Batch struct{ Items []map[string]any `json:"items"` }
+var mu sync.Mutex; var wakeups, received int
+func ingest(w http.ResponseWriter, r *http.Request) {
+    var b Batch
+    if json.NewDecoder(r.Body).Decode(&b) != nil {
+        http.Error(w, "bad json", http.StatusBadRequest); return
+    }
+    mu.Lock(); wakeups++; received += len(b.Items)
+    res := map[string]int{"wakeups": wakeups, "received": received}
+    mu.Unlock(); json.NewEncoder(w).Encode(res) // POST /ingest on :8080
 }
-\end{dart}
+\end{golang}
+  \muted{Each \code{POST} counts as one radio wake-up: 20 unbatched samples record 20 wake-ups, two batches of 10 record 2.}
 \end{frame}
 
-\begin{frame}[eyebrow=Task II]{Precise and approximate location}
-  \vskip 2mm
+\begin{frame}[eyebrow=Task I]{Radio-tail batcher}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \lead{Android 12 and later}{The permission dialog offers a separate Precise or Approximate choice. Approximate can return a fix with a radius of a kilometer or more.}
+    \begin{column}{0.55\textwidth}
+      \begin{steps}
+        \item Emit one telemetry sample (\code{seq}, timestamp, value) per second into a local queue.
+        \item Add a mode toggle: \emph{Unbatched} flushes every sample at once; \emph{Batched} flushes at 10 items or when the oldest item reaches 10 seconds.
+        \item Cancel any pending age timer whenever a size-triggered flush fires.
+        \item Show four counters live: queued locally, samples delivered, server wake-ups, and average samples per wake-up.
+      \end{steps}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \lead{iOS}{Precise Location is a per-app toggle in Settings. An app can request temporary full accuracy for one feature, with its own usage string.}
+    \begin{column}{0.41\textwidth}
+      \kv{Done when}{}
+      \begin{checklist}
+        \item Delivering 20 samples in \emph{Batched} mode costs 2 wake-ups instead of 20.
+        \item Stopping the producer at 3 queued items still flushes them after 10 seconds.
+        \item An empty queue never sends a \code{POST} request.
+      \end{checklist}
     \end{column}
   \end{columns}
-  \begin{takeaway}{Design for the approximate case first.}
-    A feature that only works under a small accuracy radius is broken for a share of your users on both platforms.
+  \begin{takeaway}{The fixed energy cost is waking the radio, not the payload bytes.}
   \end{takeaway}
 \end{frame}
 
-\begin{frame}[eyebrow=Task III]{Background task}
+\begin{frame}[fragile,eyebrow=Reference]{Size-or-age batch trigger}
+\begin{dart}
+final List<Map<String, dynamic>> _queue = [];
+Timer? _ageTimer;
+Future<void> enqueue(Map<String, dynamic> sample) async {
+  _queue.add(sample); await _saveCheckpoint();
+  if (!_batched || _queue.length >= 10) {
+    _ageTimer?.cancel(); _ageTimer = null; await flush();
+  } else {
+    _ageTimer ??= Timer(const Duration(seconds: 10), flush);
+  }
+}
+\end{dart}
+  \muted{\code{\_ageTimer ??=} arms the 10-second deadline on the first queued item.}
+\end{frame}
+
+\begin{frame}[eyebrow=Task II]{Lifecycle checkpoint and process death}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
       \begin{steps}
-        \item Register a periodic task; the Android floor is 15 minutes.
-        \item In the callback, append a timestamp and the last step count to a list in \code{shared\_preferences}.
-        \item Mark the dispatcher \code{@pragma('vm:entry-point')} and keep it top-level.
-        \item On iOS the same code runs as background fetch, at the system's discretion.
+        \item Register an \code{AppLifecycleListener} in \code{initState} and dispose it in \code{dispose}.
+        \item Persist the pending queue as a JSON string list using \code{SharedPreferencesAsync} whenever the queue changes and on \code{onHide} / \code{onPause}.
+        \item Also trigger a best-effort \code{flush()} when entering \code{onPause}.
+        \item On startup and \code{onResume}, restore persisted items without duplicating in-memory rows, then call \code{flush()}.
       \end{steps}
     \end{column}
     \begin{column}{0.41\textwidth}
       \kv{Done when}{}
       \begin{checklist}
-        \item Closing the app and waiting shows new timestamps on the next launch.
-        \item The dispatcher is top-level and marked as an entry point.
-        \item The screen lists timestamps, not just the latest one.
+        \item Pressing Home flushes or checkpoints a partial batch immediately.
+        \item Force-killing the app with 5 unsent items and relaunching delivers all 5 in \code{seq} order.
+        \item Leaving the screen disposes the \code{AppLifecycleListener}.
       \end{checklist}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}[fragile,eyebrow=Task III]{Background task callback}
+\begin{frame}[fragile,eyebrow=Reference]{AppLifecycleListener and SharedPreferencesAsync}
 \begin{dart}
-const _key = 'lab4_log';
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, data) async {
-    final prefs = await SharedPreferences.getInstance();
-    final log = prefs.getStringList(_key) ?? [];
-    log.add('${DateTime.now()}: $lastStepCount steps');
-    await prefs.setStringList(_key, log);
-    return true;
-  });
+final _prefs = SharedPreferencesAsync();
+late final AppLifecycleListener _lifecycle;
+@override
+void initState() {
+  super.initState(); _restoreAndFlush();
+  _lifecycle = AppLifecycleListener(
+    onHide: _saveCheckpoint, onResume: flush,
+    onPause: () { _saveCheckpoint(); flush(); });
 }
-Workmanager().initialize(callbackDispatcher);
+Future<void> _saveCheckpoint() =>
+    _prefs.setStringList('lab4_queue', _queue.map(jsonEncode).toList());
 \end{dart}
-  \muted{\code{registerPeriodicTask(...)} elsewhere schedules it, every 15 minutes at best.}
+  \muted{Treat \code{onPause} as the last callback guaranteed to run before process suspension.}
 \end{frame}
 
-\begin{frame}[fragile,eyebrow=Task III]{Register the background modes}
-\begin{codeblock}[language=XML]
-<!-- android/app/src/main/AndroidManifest.xml -->
-<!-- No extra permission: never request a battery exemption. -->
-<!-- ios/Runner/Info.plist -->
-<key>UIBackgroundModes</key>
-<array>
-  <string>fetch</string>
-  <string>processing</string>
-</array>
-<key>BGTaskSchedulerPermittedIdentifiers</key>
-<array>
-  <string>com.yourname.app.lab4Sync</string>
-</array>
-\end{codeblock}
-  \muted{The plist identifier must match the one workmanager registers.}
+\begin{frame}[eyebrow=Task III]{Outage recovery with backoff and full jitter}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{steps}
+        \item Guard \code{flush()} with an \code{\_inFlight} flag so overlapping triggers never post the same items twice.
+        \item Snapshot the items being sent and remove only \code{sent.length} items on HTTP \code{200}.
+        \item On a network error or non-\code{200} status, keep the queue intact and schedule one retry with exponential backoff (base 1 s, cap 30 s) and full jitter.
+        \item Display the current retry attempt and chosen jitter delay on screen, resetting to zero on success.
+      \end{steps}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \kv{Done when}{}
+      \begin{checklist}
+        \item Stopping the Go server keeps buffered samples growing without data loss.
+        \item Retry delays grow and vary randomly within \code{[0, cap]}.
+        \item Restarting the Go server drains every buffered sample once, with no duplicates.
+      \end{checklist}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}[eyebrow=Task III]{Background execution: Android and iOS}
-  \vskip 1mm
-  {\usebeamerfont{small}\begin{tabular}{@{}lp{38mm}p{38mm}@{}}
-    \toprule
-    \thead{Question} & \thead{Android} & \thead{iOS} \\
-    \midrule
-    How often at best & every 15 minutes, the floor & at the system's discretion \\
-    Under Doze, low power & deferred further, sometimes hours & may not run for a while \\
-    What you can promise & a run happened, not exactly when & the code path exists, not that it fired \\
-    \bottomrule
-  \end{tabular}}
-  \vskip 3mm
-  \muted{For the acceptance check, leave the app closed for at least fifteen minutes on Android before you look for a new timestamp.}
+\begin{frame}[fragile,eyebrow=Reference]{Full-jitter exponential backoff}
+\begin{dart}
+final _rng = Random();
+int _attempt = 0;
+Timer? _retryTimer;
+
+Duration _nextDelay(int attempt) {
+  final capSec = min(30, 1 << min(attempt, 5));   // 1, 2, 4, 8, 16, 30 s
+  final waitMs = _rng.nextInt(capSec * 1000 + 1); // uniform in [0, cap]
+  return Duration(milliseconds: waitMs);
+}
+\end{dart}
+  \begin{takeaway}{Full jitter spreads retries across the whole backoff window.}
+    Reset \code{\_attempt = 0} on the first HTTP \code{200} reply.
+  \end{takeaway}
+\end{frame}
+
+\begin{frame}[fragile,eyebrow=Reference]{Snapshot flush without losing live items}
+\begin{dart}
+Future<void> flush() async {
+  if (_inFlight || _queue.isEmpty) return;
+  _inFlight = true; _ageTimer?.cancel(); _ageTimer = null;
+  final sent = List<Map<String, dynamic>>.of(_queue);
+  try {
+    final r = await http.post(_uri, body: jsonEncode({'items': sent}));
+    if (r.statusCode != 200) throw StateError('http ${r.statusCode}');
+    _queue.removeRange(0, sent.length); _attempt = 0;
+    await _saveCheckpoint();
+  } catch (_) {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(_nextDelay(_attempt++), flush);
+  } finally { _inFlight = false; }
+}
+\end{dart}
 \end{frame}
 
 \begin{frame}[eyebrow=Acceptance]{Acceptance checks}
-  \vskip 2mm
-  \begin{checklist}
-    \item Close the app, wait past fifteen minutes, reopen it: a list of timestamps has grown while it was closed.
-    \item Shake the phone: the step count on screen increases, and standing still leaves it flat.
-    \item Read a location: the screen shows latitude, longitude and an accuracy value in meters.
-  \end{checklist}
-  \vskip 3mm
-  \begin{takeaway}{Show each task on the device when you present.}
-    The timestamp list, a shake in progress, and a position with its accuracy.
-  \end{takeaway}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \kv{Checked when you present}{}
+      \begin{checklist}
+        \item Twenty samples in \emph{Batched} mode record 2 wake-ups; \emph{Unbatched} records 20.
+        \item Backgrounding the app flushes a partial batch immediately.
+        \item Stop server, queue 5 samples, kill app, start server, relaunch: all 5 arrive once.
+        \item While the server is down, retries use capped exponential backoff with full jitter.
+      \end{checklist}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \kv{Be ready to explain}{}
+      \muted{Why \code{\_queue.clear()} after \code{await http.post} loses samples generated while the request was in flight, and how \code{removeRange(0, sent.length)} fixes it.\par\vskip 2mm
+      Why \code{\_inFlight} prevents duplicate batches, and how full jitter avoids synchronized retry storms.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[eyebrow=Troubleshooting]{Common errors}
-  \vskip 1mm
-  \trouble{Sensor stream never fires on the emulator}{The emulated accelerometer sits still by default. Use a real device, or the emulator's virtual sensors panel.}
-  \trouble{The permission dialog never appears}{The manifest or the plist is missing the entry. Both must be declared before the dialog can show.}
-  \trouble{The workmanager task never runs}{Battery optimization, a non-top-level callback, or a missing \code{@pragma('vm:entry-point')}.}
-  \trouble{The iOS task never runs at all}{The identifier is missing from, or does not match, \code{BGTaskSchedulerPermittedIdentifiers}.}
+  \trouble{SocketException: Connection refused}{The Go server is not running, or the Android emulator called \code{127.0.0.1} instead of \code{10.0.2.2}.}
+  \trouble{Samples emitted during a request vanish}{You called \code{\_queue.clear()} after \code{await}. Snapshot \code{sent} first and call \code{removeRange(0, sent.length)}.}
+  \trouble{Duplicate samples counted on the server}{Two triggers entered \code{flush()} concurrently, or startup appended persisted items twice.}
+  \trouble{Cleartext HTTP traffic not permitted}{Set \code{android:usesCleartextTraffic="true"} on \code{<application>} in \code{AndroidManifest.xml}.}
 \end{frame}
 
-\closingframe{Presentation}{The timestamp list, a shake, a position: shown on the device}
+\closingframe{Presentation}{Wake-up ratio · kill-and-relaunch recovery · jittered backoff}
 
 \end{document}

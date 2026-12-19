@@ -354,7 +354,7 @@ Future<bool> ensureLocation() async {
   \begin{takeaway}{If the user cannot see why you track them, you will lose the permission.}
     Both platforms show periodic reminders naming apps that used location in the background.
   \end{takeaway}
-  \note{Say plainly that background location is the hardest permission to keep on either platform, and that Lecture 7 covers the background execution machinery in full. For Lab 4, foreground location is enough and the periodic task does not need a fix.}
+  \note{Say plainly that background location is the hardest permission to keep on either platform, and that Lecture 7 covers the background execution machinery in full.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Location]{Position stream with a distance filter}
@@ -538,9 +538,9 @@ NfcManager.instance.startSession(
     \cell[\faIcon{ruler}]{Measure the drain}{Compare battery use across two sampling rates on a real phone.}
   \end{grid}
   \begin{takeaway}{Every rule here is checkable in a code review.}
-    That is how Lab 4 is graded.
+    Subscriptions canceled in \code{dispose}, explicit sampling rates, and permissions requested in context.
   \end{takeaway}
-  \note{Read these as the acceptance criteria for Lab 4. Every one of them is checkable when students present their running app and walk through the code.}
+  \note{Walk through all six cells as a code-review checklist for any feature that touches hardware sensors or permissions.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}
@@ -552,7 +552,7 @@ NfcManager.instance.startSession(
   \end{enumerate}
   \vskip 5mm
   \kv{Further reading}{\link{https://pub.dev/packages/sensors_plus}{pub.dev/packages/sensors\_plus} · \link{https://pub.dev/packages/geolocator}{geolocator} · \link{https://pub.dev/packages/camera}{camera} · \link{https://developer.android.com/develop/sensors-and-location/sensors}{Android sensors guide}}
-  \note{Close by naming what Lab 4 asks for: a step counter, a location fix under a correct permission flow, and a background task. Two of the three are on these slides. The third is Lecture 7, next week.}
+  \note{Close by bridging to Lecture 7 next week: sensors and radios both drain the battery when kept awake, and Lecture 7 covers app lifecycle, background limits, and the radio-tail batching built in Lab 4.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

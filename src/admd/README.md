@@ -24,7 +24,7 @@ history). `EX` means `admd/examples/lib/` (the Flutter example project, grouped 
 
 This course teaches how to build the app. Its sibling, Mobile and Embedded Computing (MEC, semester II), teaches what runs under the app: runtimes, concurrency, rendering cost, sync, RPC, and the embedded side. When a topic belongs to MEC, say so in one line and move on. Do not teach it here.
 
-There is no semester project in this course. Students build one cumulative app across the labs (a todo app that grows into a networked, authenticated, state-managed app). The MEC project in semester II starts from that app.
+There is no semester project in this course. Students build one cumulative app across the labs (a todo app that grows into a networked, authenticated, state-managed app). The MEC labs in semester II start from that app.
 
 ## Lecture plan
 

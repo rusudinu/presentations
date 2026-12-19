@@ -37,7 +37,7 @@
   \end{tabular}}
   \vskip 2mm
   \muted{They share a name, a band and a chip, and almost no protocol. \code{flutter\_blue\_plus} is BLE only: it will never see a Classic serial module.}
-  \note{Ask who has tried to pair an HC-05 module with a Flutter app. That is Classic serial and it will never work with this plugin. Name the failure early so nobody loses an afternoon to it in Lab 3.}
+  \note{Ask who has tried to pair an HC-05 module with a Flutter app. That is Classic serial and it will never work with this plugin. Name the failure early so nobody loses an afternoon to it.}
 \end{frame}
 
 \begin{frame}[eyebrow=The link]{BLE for sensors}
@@ -157,7 +157,7 @@
   \begin{takeaway}{The peripheral is a small database.}
     The central discovers the schema after every connection.
   \end{takeaway}
-  \note{Draw the three levels on the board while you talk. Stress that discovery must be repeated after every reconnect, because that is the bug students hit in Lab 3 when they cache a characteristic object and reuse it.}
+  \note{Draw the three levels on the board while you talk. Stress that discovery must be repeated after every reconnect, because caching a characteristic object across reconnects is one of the most common BLE bugs in Flutter.}
 \end{frame}
 
 \begin{frame}[eyebrow=GATT]{16-bit and 128-bit UUIDs}
@@ -317,7 +317,7 @@
   \begin{takeaway}{Do not ask for location to read a sensor.}
     The \code{neverForLocation} flag promises the system you do not derive position from what you scan.
   \end{takeaway}
-  \note{This table is the most useful slide in the deck for Lab 3. Location was once required because a scan reveals which beacons are nearby, which is a location signal. Leave the flag off and you must request fine location on every supported version.}
+  \note{Walk through each Android version row carefully. Location was once required because a scan reveals which beacons are nearby, which is a location signal. Leave the flag off and you must request fine location on every supported version.}
 \end{frame}
 
 \begin{frame}[fragile,eyebrow=Permissions]{iOS: Info.plist and background modes}
@@ -411,11 +411,11 @@ await d.discoverServices();
   \begin{takeaway}{A reconnect loop is part of the feature.}
     Sensors go out of range, run flat and get switched off.
   \end{takeaway}
-  \note{With autoConnect the call returns at once and the platform connects whenever the device appears, with no timeout. It is incompatible with the mtu argument, so pass null and request the MTU yourself on Android. Task III of Lab 3 is this slide.}
+  \note{With autoConnect the call returns at once and the platform connects whenever the device appears, with no timeout. It is incompatible with the mtu argument, so pass null and request the MTU yourself on Android.}
 \end{frame}
 
 % =====================================================================
-\divider{Part 5 · The peripheral}{BLE peripherals in Go}[tinygo.org/x/bluetooth, lab set-ups, characteristic design]
+\divider{Part 5 · The peripheral}{BLE peripherals in Go}[tinygo.org/x/bluetooth, peripheral options, characteristic design]
 
 \begin{frame}[embedded,eyebrow=Peripheral]{tinygo.org/x/bluetooth support}
   \vskip 2mm
@@ -475,7 +475,7 @@ for i := uint8(0); ; i++ {
   \note{Handle is filled in by AddService, and flags combine for a characteristic that is both readable and notifying. The counter is deliberate: it makes a dropped notification obvious in the Flutter list. Swap in a real sensor only once the path works.}
 \end{frame}
 
-\begin{frame}[embedded,eyebrow=Lab 3]{Lab 3 set-ups}
+\begin{frame}[embedded,eyebrow=Peripheral]{Peripheral hardware options}
   \vskip 2mm
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
@@ -486,13 +486,13 @@ for i := uint8(0); ; i++ {
     \begin{column}{0.48\textwidth}
       \lead{A laptop}{The same program under \code{go run}, on Linux or Windows. No hardware, no flashing, and a peripheral you can restart.}
       \vskip 2mm
-      \muted{macOS is central only. Use a Linux virtual machine with the adapter passed through, or a board.}
+      \muted{macOS is central only. Use a Linux virtual machine with an external USB adapter passed through, or a board.}
     \end{column}
   \end{columns}
-  \begin{takeaway}{Both set-ups are graded the same.}
-    The Flutter side is identical either way. Pick whichever reaches a working notification fastest, and pick it before the lab.
+  \begin{takeaway}{One Go program runs on both targets.}
+    The Flutter central code is identical whether the peripheral is a development board or a desktop adapter.
   \end{takeaway}
-  \note{Say plainly that Lab 3 works identically on either setup: a supported BLE board or a Linux or Windows laptop running the Go peripheral. Lab 3 grades the BLE protocol flow and reconnection, regardless of which peripheral option a student uses.}
+  \note{Point out how convenient the desktop target is during early BLE development: a developer on Linux or Windows can iterate on GATT services with go run before touching a board, while macOS requires hardware or a passed-through USB dongle.}
 \end{frame}
 
 \begin{frame}[embedded,eyebrow=Design]{Service design}
@@ -520,7 +520,7 @@ for i := uint8(0); ; i++ {
   \end{enumerate}
   \vskip 3mm
   \kv{Further reading}{\link{https://pub.dev/packages/flutter_blue_plus}{pub.dev/packages/flutter\_blue\_plus} · \link{https://github.com/tinygo-org/bluetooth}{github.com/tinygo-org/bluetooth} · \link{https://developer.android.com/develop/connectivity/bluetooth/bt-permissions}{Android Bluetooth permissions}}
-  \note{Lab 3 is in week six and builds exactly this: a Go peripheral, a Flutter central, and a reconnect that survives walking out of the room. Tell students to decide between the board and the laptop before they arrive.}
+  \note{Connect the 20-byte MTU payload limit from Part 1 forward to Lab 3: students will pack six scaled int16 readings and a checksum into a 20-byte binary frame and process high-rate bursts on a worker isolate.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

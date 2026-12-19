@@ -329,7 +329,7 @@ void didChangeAppLifecycleState(
   \begin{takeaway}{The guarantees differ by platform.}
     Android promises the work happens eventually. iOS only promises to offer the chance.
   \end{takeaway}
-  \note{Have the students copy this table. It is the map they will use in Lab 4 and whenever they design background work. Emphasize the last row: iOS has no equivalent of an exact alarm, so a scheduled reminder is a local notification and nothing else.}
+  \note{Have the students copy this table. It is the map they will use whenever they design background work across Android and iOS. Emphasize the last row: iOS has no equivalent of an exact alarm, so a scheduled reminder is a local notification and nothing else.}
 \end{frame}
 
 % =====================================================================
@@ -371,7 +371,7 @@ Workmanager().registerPeriodicTask('sync',
     \cell[\faIcon{plug}]{Plugins need registering}{Some plugins only work once the background engine registers them. Test in a release build, not only in debug.}
   \end{grid}
   \begin{takeaway}{Write the result down, then let the task end.}
-    The app reads it on the next launch. That is how Lab 4 proves the task ran while the app was closed.
+    The main isolate reads the persisted state back on the next launch.
   \end{takeaway}
   \note{Refer back to the isolates lecture: isolates share nothing, so the database is the only honest channel between the two. Students expect the background callback to see their repository singleton and are surprised when it is null.}
 \end{frame}
@@ -556,8 +556,8 @@ adb bugreport report.zip
     \item State is written to disk before the task returns, and the app reads it on the next launch.
   \end{checklist}
   \vskip 2mm
-  \muted{This is the shape of Task III in Lab 4: a periodic task that writes a timestamp and the last reading, visible after the app was closed.}
-  \note{Walk through the list once and tell students it is the acceptance criteria for the lab, written as a design. The fourth and fifth items are where most submissions fail, because they were tested only with the app in the foreground.}
+  \muted{Lab 4 puts items two, five and six into practice: batching for the radio tail, checkpointing on \code{paused} and \code{hidden} to survive process death, and draining with jittered backoff.}
+  \note{Walk through the list once and connect it directly to Lab 4. Students will build a radio-tail batcher that checkpoints on pause, survives a forced process kill, and recovers from server outages.}
 \end{frame}
 
 \begin{frame}[eyebrow=Recap]{Summary}
@@ -569,7 +569,7 @@ adb bugreport report.zip
   \end{enumerate}
   \vskip 4mm
   \kv{Further reading}{\link{https://developer.android.com/training/monitoring-device-state/doze-standby}{Doze and App Standby} · \link{https://developer.android.com/topic/libraries/architecture/workmanager}{WorkManager} · \link{https://developer.apple.com/documentation/backgroundtasks}{BackgroundTasks} · \link{https://pub.dev/packages/workmanager}{pub.dev/packages/workmanager}}
-  \note{Close by connecting the three points to upcoming labs: Lab 4 builds a periodic background task, and Lab 5 builds offline-first sync on top of resume and reconnect triggers.}
+  \note{Close by connecting the three points to upcoming labs: Lab 4 builds radio-tail batching and crash-safe lifecycle checkpointing, and Lab 5 builds full offline-first database sync.}
 \end{frame}
 
 \closingframe{Questions?}{dinu\_stefan.rusu@upb.ro · Microsoft Teams: course channel}

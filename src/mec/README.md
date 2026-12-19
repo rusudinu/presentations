@@ -90,7 +90,7 @@ Port the MQTT slides of SRC/build-lecture11.js (publishing a reading, the Flutte
 
 ### Lecture 5: Bluetooth Low Energy
 
-New deck. TinyGo BLE support (checked against the upstream support matrix, September 2026): the tinygo.org/x/bluetooth package runs the peripheral role on Nordic nRF chips and on the ESP32-C3 and ESP32-S3 through espradio over HCI; the original Xtensa ESP32 needs an HCI co-processor. On the host side Linux and Windows can advertise; macOS is central-only and cannot act as a peripheral. Say this plainly and give the lab set-ups: an ESP32-C3, ESP32-S3 or nRF52840 board, or a Linux or Windows laptop running the Go peripheral.
+New deck. TinyGo BLE support (checked against the upstream support matrix, September 2026): the tinygo.org/x/bluetooth package runs the peripheral role on Nordic nRF chips and on the ESP32-C3 and ESP32-S3 through espradio over HCI; the original Xtensa ESP32 needs an HCI co-processor. On the host side Linux and Windows can advertise; macOS is central-only and cannot act as a peripheral. Say this plainly and give the two peripheral set-ups: an ESP32-C3, ESP32-S3 or nRF52840 board, or a Linux or Windows laptop running the Go peripheral.
 
 - Classic Bluetooth versus BLE, why BLE for sensors, the power profile.
 - Advertising and scanning, GAP roles (central, peripheral), connection parameters, MTU.
@@ -122,7 +122,7 @@ New deck. Port the energy slides of SRC/build-lecture11.js (where the milliamp-h
 - iOS: background modes (fetch, processing, location, audio, BLE), BGTaskScheduler, the 30-second rule, silent push.
 - From Flutter: the workmanager plugin, flutter_background_service, push-triggered wake with FCM data messages, geofencing, what is not possible (a persistent socket in the background).
 - Energy: where the milliamp-hours go, the radio tail, batching network calls, wakelocks, measuring with Battery Historian and the Xcode energy gauge.
-- A checklist for a sync task that survives the app going to sleep (the shape of Lab 4).
+- A checklist for a sync task and lifecycle-aware batching that survives the app going to sleep (connected to Lab 4).
 
 ### Lecture 8: Offline-first, part 1: local data and the sync engine
 
@@ -160,8 +160,8 @@ Each lab is two hours, in even weeks. Labs are individual: each student works in
 |---|---|---|
 | 2 | lab01 | Toolchain, board, and local broker |
 | 4 | lab02 | A sensor reading from the board to the phone over MQTT |
-| 6 | lab03 | Bluetooth Low Energy: a peripheral and a Flutter central |
-| 8 | lab04 | Phone sensors and a background task |
+| 6 | lab03 | Worker isolates and binary telemetry |
+| 8 | lab04 | Lifecycle, batching, and crash-safe flush |
 | 10 | lab05 | Offline-first: outbox, sync, and one conflict rule |
 | 12 | lab06 | gRPC: a Go server and a Dart client |
 | 14 | lab07 | Lab test |
@@ -174,13 +174,13 @@ Install TinyGo and confirm the target for the chosen board (check FACTS for the 
 
 Task I: read a sensor over I2C in TinyGo (a temperature or accelerometer sensor; pick one that FACTS or the TinyGo drivers repository supports) and print it. Task II: publish it as JSON to the broker every two seconds with QoS 1. Task III: the Flutter app subscribes with mqtt_client and shows the value live in a BlocBuilder, with reconnect on broker loss. Acceptance: pulling the board's cable stops updates and reconnecting resumes them.
 
-### Lab 3: Bluetooth Low Energy: a peripheral and a Flutter central
+### Lab 3: Worker isolates and binary telemetry
 
-The peripheral is either a board running TinyGo (ESP32-C3, ESP32-S3 or nRF52840, see Lecture 5) or a Linux or Windows laptop running a small Go program with tinygo.org/x/bluetooth (full source on a reference slide; macOS cannot advertise). It advertises one service with one notifying characteristic that carries a counter or a sensor value. Task I: the Flutter app scans and lists devices with flutter_blue_plus, with permissions handled on Android 12 and later and iOS. Task II: connect, discover, subscribe, show the value live. Task III: survive a disconnect and reconnect. Acceptance criteria are precise and checkable.
+Runs entirely on an emulator or simulator with no physical hardware. Task I: pack and decode a 20-byte little-endian binary telemetry frame (`ByteData`: sequence number, six scaled `int16` temperature samples, battery millivolts, and a 16-bit checksum), run a heavy sliding-window median filter on the UI isolate, and observe spinner jank. Task II: move decoding and filtering into a long-lived worker isolate (`Isolate.spawn`) with a two-way `SendPort`/`ReceivePort` handshake and zero-copy `TransferableTypedData`. Task III: pause/resume/shutdown control messages, single-bit fault injection proving checksum rejection, and clean teardown on `dispose()`.
 
-### Lab 4: Phone sensors and a background task
+### Lab 4: Lifecycle, batching, and crash-safe flush
 
-Task I: a step counter from sensors_plus with a threshold and debounce, shown live. Task II: location with geolocator under the right permission flow, shown with accuracy. Task III: a workmanager task that runs every 15 minutes, writes a timestamp and the last reading to local storage, and is visible in the app after it was closed. Include the AndroidManifest and Info.plist entries. Acceptance: the task ran while the app was closed, proven by the timestamps.
+Runs entirely on an emulator or simulator against a small local Go wake-up counter server (full source on a reference slide). Task I: buffer outgoing samples and flush only when the batch reaches 10 items or 10 seconds, comparing server wake-ups against unbatched sending. Task II: register `AppLifecycleListener`, checkpoint pending items to disk with `SharedPreferencesAsync` on queue updates and `onHide`/`onPause`, flush on `onPause`/`onResume`, and survive a forced process kill with zero lost items. Task III: guard against concurrent flushes, remove only the sent snapshot (`removeRange`), and recover from server outages using capped exponential backoff with full jitter.
 
 ### Lab 5: Offline-first: outbox, sync, and one conflict rule
 
