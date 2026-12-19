@@ -14,12 +14,12 @@ dependencies:
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
   # HTTP libraries
-  http: ^1.1.0              # Simple HTTP client with RetryClient support
+  http: ^1.7.0              # Simple HTTP client with RetryClient support
   dio: ^5.11.1               # Feature-rich HTTP client with interceptors
   chopper: ^8.7.1           # Declarative REST API client
   retrofit: ^4.10.0          # Type-safe REST API client with annotations
   json_annotation: ^4.12.0   # JSON serialization annotations
-  flutter_riverpod: ^3.4.3
+  flutter_riverpod: ^3.5.0
   freezed_annotation: ^3.1.0
   intl: ^0.20.3
   flutter_localizations:
@@ -33,10 +33,10 @@ dev_dependencies:
   build_runner: ^2.16.1           # Build system for Dart code generation
   chopper_generator: ^8.7.1      # Code generator for Chopper
   retrofit_generator: ^10.2.11     # Code generator for Retrofit
-  json_serializable: ^6.14.1      # JSON serialization code generator
-  bloc_test: ^10.0.0
+  json_serializable: ^6.15.2      # JSON serialization code generator
+  bloc_test: ^10.0.2
   mocktail: ^1.0.5
-  freezed: ^4.0.1
+  freezed: ^4.0.3
   integration_test:
     sdk: flutter
 
